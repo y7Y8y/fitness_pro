@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    
+    <title>Mon Programme PRO</title>
+    <meta name="description" content="Votre programme de fitness personnel, disponible partout.">
+    <meta name="theme-color" content="#1D2D44"/>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="https://placehold.co/192x192/1D2D44/FF6B00?text=PRO">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Fitness PRO">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Oswald:wght@500;700&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --color-primary: #1D2D44;
+            --color-accent: #FF6B00;
+            --color-light-bg: #F8FAFC;
+            --color-dark-text: #111827;
+            --color-secondary-text: #5A6474;
+            --color-light-text: #EAEFF4;
+            
+            --font-title: 'Montserrat', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-accent: 'Oswald', sans-serif;
+        }
+
+        html { 
+            scroll-behavior: smooth; 
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--color-primary);
+            color: var(--color-light-text);
+            min-height: 100vh;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 80px;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+        
+        h1, .h1-style { font-family: var(--font-title); font-size: 22px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+        h2, .h2-style { font-family: var(--font-title); font-size: 18px; font-weight: 600; }
+        h3, .h3-style { font-family: var(--font-title); font-size: 16px; font-weight: 600; }
+        p, div, span, li { font-size: 14px; }
+        .text-secondary { font-size: 12px; font-weight: 300; color: var(--color-secondary-text); }
+        .stats-text { font-family: var(--font-accent); }
+
+        @media (min-width: 768px) {
+            h1, .h1-style { font-size: 40px; }
+            h2, .h2-style { font-size: 32px; }
+            h3, .h3-style { font-size: 24px; }
+            p, div, span, li { font-size: 17px; }
+            .text-secondary { font-size: 15px; }
+        }
+
+        .timer-display { font-variant-numeric: tabular-nums; font-family: var(--font-accent); font-weight: 700; }
+
+        .card {
+            border-radius: 1.25rem;
+            background-color: var(--color-light-bg);
+            color: var(--color-dark-text);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            border: none;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card h1, .card h2, .card h3 { color: var(--color-dark-text); }
+        .card p, .card span, .card li, .card div { color: var(--color-dark-text); }
+        .card .text-accent { color: var(--color-accent); }
+        .card .text-secondary { color: var(--color-secondary-text); }
+
+        .card:hover:not(.no-hover) {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1), 0 0 20px rgba(255, 107, 0, 0.1);
+        }
+        
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .input-field {
+            width: 100%;
+            background-color: #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--color-dark-text);
+            border: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--color-accent);
+        }
+
+        .info-banner {
+            background-image: linear-gradient(to right, #1a273b, #172554);
+            color: var(--color-light-text);
+            border-radius: 1.25rem;
+            padding: 1.25rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .info-banner h2 { color: white; }
+        
+        .menu-dropdown {
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            pointer-events: none;
+            border: none;
+        }
+        .menu-dropdown.open { 
+            opacity: 1; 
+            transform: translateY(0); 
+            pointer-events: auto; 
+        }
+
+        .chip {
+            font-family: var(--font-accent);
+            padding: 0.3rem 0.7rem;
+            border-radius: 9999px;
+            font-size: 10px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 0.6rem 1.25rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            text-align: center;
+            transition: transform 0.2s ease-in-out, filter 0.2s ease-in-out;
+            border: 1px solid transparent;
+            min-height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-family: var(--font-accent);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 13px;
+        }
+         @media (min-width: 768px) { .btn { font-size: 16px; min-height: 44px; padding: 0.75rem 1.5rem;} }
+        .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-primary { background-color: var(--color-accent); color: white; box-shadow: 0 4px 20px -5px rgba(255, 107, 0, 0.6); }
+        .btn-secondary { background-color: #e2e8f0; color: #334155; }
+        .btn-danger { background-color: #ef4444; color: white; }
+        .btn-warning { background-color: #f59e0b; color: white; }
+        
+        .btn-close {
+            position: absolute; top: 0.5rem; right: 0.5rem;
+            background-color: rgba(0,0,0,0.05); color: var(--color-secondary-text);
+            border-radius: 9999px; width: 28px; height: 28px; padding: 0; z-index: 10;
+        }
+        .btn-close:hover { background-color: rgba(0,0,0,0.1); color: var(--color-dark-text); transform: rotate(90deg); }
+
+        .bottom-nav {
+            height: 65px; background-color: #ffffff;
+            border-top: 1px solid #e2e8f0; z-index: 40;
+            position: fixed; bottom: 0; left: 0; right: 0;
+        }
+        .nav-btn { color: var(--color-secondary-text); }
+        .nav-btn > div { transition: color 0.2s ease-in-out, transform 0.2s ease-in-out; }
+        .nav-btn .icon-outline, .nav-btn .icon-solid { height: 1.25rem; width: 1.25rem; }
+        .nav-btn .icon-outline { display: block; }
+        .nav-btn .icon-solid { display: none; }
+        .nav-btn.active > div { color: var(--color-accent); transform: scale(1.1); }
+        .nav-btn.active .icon-outline { display: none; }
+        .nav-btn.active .icon-solid { display: block; }
+        .nav-btn:hover > div { color: var(--color-dark-text); }
+        
+        .workout-view {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh; 
+            background-color: var(--color-primary); z-index: 100;
+            display: flex; flex-direction: column; 
+            transform: translateY(100%); 
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            overscroll-behavior-y: contain;
+        }
+        .workout-view.active { transform: translateY(0); }
+        
+        .circular-timer {
+            position: relative;
+            width: clamp(180px, 60vw, 300px); height: clamp(180px, 60vw, 300px);
+            border-radius: 50%;
+            background-image: linear-gradient(145deg, #1a273b, #0f172a);
+            display: flex; align-items: center; justify-content: center;
+            font-size: clamp(3rem, 15vw, 5rem);
+            font-weight: 800; color: var(--color-light-text);
+            overflow: hidden; 
+            box-shadow: 0 0 40px rgba(0,0,0,0.5), inset 0 2px 4px rgba(0,0,0,0.4), 0 0 60px rgba(255, 107, 0, 0.15);
+        }
+        .circular-timer svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+        .circular-timer circle { fill: none; stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+        .circular-timer .bg-circle { stroke: rgba(0,0,0,0.3); }
+        .circular-timer .progress-circle { stroke: url(#progressGradient); filter: drop-shadow(0 0 8px rgba(255, 107, 0, 0.7)); }
+
+        .hiit-work .circular-timer { color: #4ade80; }
+        .hiit-work .progress-circle { stroke: url(#progressGradientWork); filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.7));}
+        .hiit-rest .circular-timer { color: #60a5fa; }
+        .hiit-rest .progress-circle { stroke: url(#progressGradientRest); filter: drop-shadow(0 0 8px rgba(96, 165, 250, 0.7));}
+
+        .simple-timer-display {
+            font-family: var(--font-accent);
+            font-size: clamp(6rem, 25vw, 10rem);
+            font-weight: 700;
+            line-height: 1;
+            color: var(--color-light-text);
+            text-shadow: 0 0 20px rgba(255, 107, 0, 0.3);
+        }
+
+        .instruction-box {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 1rem; padding: 0.75rem 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .instruction-title { font-size: 12px; font-family: var(--font-accent); text-transform:uppercase; letter-spacing: 0.05em;}
+        .instruction-box p { font-size: 13px; line-height: 1.5; }
+
+        .execution-guide {
+            background-color: rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: 0.75rem 1rem;
+            margin-top: 1rem;
+            text-align: left;
+        }
+        .execution-guide h4 {
+            font-family: var(--font-accent);
+            text-transform: uppercase;
+            font-size: 12px;
+            color: var(--color-accent);
+            margin-bottom: 0.5rem;
+        }
+        .execution-steps {
+            list-style: none;
+            counter-reset: steps-counter;
+            padding-left: 0;
+            color: var(--color-light-text);
+        }
+        .execution-steps li {
+            counter-increment: steps-counter;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .execution-steps li::before {
+            content: counter(steps-counter);
+            background-color: var(--color-accent);
+            color: white;
+            font-weight: 700;
+            font-size: 12px;
+            font-family: var(--font-title);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        .execution-details { margin-top: 0.5rem; }
+        .execution-details summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--color-secondary-text); transition: color 0.2s; }
+        .execution-details summary:hover { color: var(--color-accent); }
+        .execution-details ol { padding: 0.75rem; margin-top: 0.5rem; background-color: #f8fafc; border-radius: 0.75rem; }
+
+        .btn-video { display: inline-flex; align-items: center; gap: 0.25rem; background-color: rgba(255, 255, 255, 0.1); color: white; padding: 0.4rem 0.8rem; border-radius: 99px; font-family: var(--font-accent); text-transform: uppercase; transition: all 0.2s; }
+        .btn-video:hover { background-color: rgba(255, 255, 255, 0.2); transform: scale(1.05); }
+
+        #scrolling-quote { transition: opacity 0.5s ease-in-out; }
+
+        #toast-notification {
+            position: fixed; bottom: 80px; left: 50%;
+            transform: translateX(-50%) translateY(150%); opacity: 0;
+            transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.5s;
+            z-index: 200; pointer-events: none;
+        }
+        #toast-notification.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        .modal { opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+        .modal.open { opacity: 1; pointer-events: auto; }
+        
+        body.modal-open { position: fixed; width: 100%; overflow-y: scroll; }
+
+        @keyframes subtle-glow {
+            0%, 100% { text-shadow: 0 0 5px rgba(255, 255, 255, 0.2), 0 0 10px rgba(255, 107, 0, 0.2); }
+            50% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.3), 0 0 20px rgba(255, 107, 0, 0.4); }
+        }
+        .glowing-quote { animation: subtle-glow 4s ease-in-out infinite; }
+        
+        /* Toggle Switch Styles */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+        }
+        .toggle-switch input { 
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 28px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: var(--color-accent);
+        }
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        /* AI Coach Modal Styles */
+        #ai-coach-chat-history {
+            max-height: 40vh;
+            overflow-y: auto;
+        }
+        .chat-bubble {
+            padding: 0.75rem 1rem;
+            border-radius: 1.25rem;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .chat-bubble.user {
+            background-color: var(--color-accent);
+            color: white;
+            border-bottom-right-radius: 0.25rem;
+            align-self: flex-end;
+        }
+        .chat-bubble.ai {
+            background-color: #e2e8f0;
+            color: var(--color-dark-text);
+            border-bottom-left-radius: 0.25rem;
+            align-self: flex-start;
+        }
+        .loading-dots span {
+            animation: blink 1.4s infinite both;
+        }
+        .loading-dots span:nth-child(2) {
+            animation-delay: .2s;
+        }
+        .loading-dots span:nth-child(3) {
+            animation-delay: .4s;
+        }
+        @keyframes blink {
+            0% { opacity: .2; }
+            20% { opacity: 1; }
+            100% { opacity: .2; }
+        }
+
+    </style>
+</head>
+<body class="text-slate-300">
+
+    <div id="splash-screen" class="fixed inset-0 bg-[#1D2D44] z-[200] flex flex-col items-center justify-center transition-opacity duration-500 ease-in-out">
+        <div class="flex flex-col items-center justify-center gap-6">
+            <div class="h-24 w-24 rounded-full bg-[#FF6B00] flex items-center justify-center shadow-lg shadow-orange-500/30">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+            </div>
+            <div class="text-center">
+                <h1 class="h1-style text-white">FITNESS PRO</h1>
+                <p class="text-slate-300 mt-1">Votre programme personnalisé</p>
+            </div>
+        </div>
+        <div class="absolute bottom-20 w-full max-w-xs px-4">
+            <div class="w-full bg-slate-700 rounded-full h-1.5">
+                <div id="progress-bar" class="bg-[#FF6B00] h-1.5 rounded-full" style="width: 10%; transition: width 1.5s ease-out;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="auth-container" class="auth-container p-4 hidden">
+        <div id="auth-choice-view">
+             <div class="text-center mb-8">
+                <h1 class="h1-style text-white">BIENVENUE</h1>
+                <p class="text-slate-300 mt-2">Connectez-vous pour suivre vos progrès ou continuez en tant qu'invité.</p>
+            </div>
+            <div class="card p-5 max-w-sm mx-auto w-full space-y-3">
+                <button id="show-login-btn" class="btn btn-primary w-full">Connexion</button>
+                <button id="show-register-btn" class="btn btn-secondary w-full">Créer un compte</button>
+                <button id="guest-mode-btn" class="btn w-full text-sm text-secondary normal-case font-medium">Continuer en mode invité</button>
+            </div>
+        </div>
+        <div id="login-view" class="hidden">
+            <div class="text-center mb-8">
+                <h1 class="h1-style text-white">CONNEXION</h1>
+            </div>
+            <div class="card p-5 max-w-sm mx-auto w-full">
+                <form id="login-form" class="space-y-4">
+                    <input type="email" id="login-email" class="input-field" placeholder="Adresse e-mail" required>
+                    <input type="password" id="login-password" class="input-field" placeholder="Mot de passe" required>
+                    <button type="submit" class="btn btn-primary w-full">Se connecter</button>
+                </form>
+                <button id="back-to-choice-1" class="btn w-full text-sm text-secondary normal-case font-medium mt-3">Retour</button>
+            </div>
+        </div>
+        <div id="register-view" class="hidden">
+             <div class="text-center mb-8">
+                <h1 class="h1-style text-white">INSCRIPTION</h1>
+            </div>
+            <div class="card p-5 max-w-sm mx-auto w-full">
+                <form id="register-form" class="space-y-4">
+                    <input type="text" id="register-name" class="input-field" placeholder="Prénom" required>
+                    <input type="email" id="register-email" class="input-field" placeholder="Adresse e-mail" required>
+                    <input type="password" id="register-password" class="input-field" placeholder="Mot de passe" required>
+                    <button type="submit" class="btn btn-primary w-full">Créer mon compte</button>
+                </form>
+                 <button id="back-to-choice-2" class="btn w-full text-sm text-secondary normal-case font-medium mt-3">Retour</button>
+            </div>
+        </div>
+    </div>
+
+    <svg width="0" height="0" class="absolute">
+      <defs>
+        <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#FF8533;" /> <stop offset="100%" style="stop-color:#FF6B00;" />
+        </linearGradient>
+         <linearGradient id="progressGradientWork" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#22c55e;" /> <stop offset="100%" style="stop-color:#4ade80;" />
+        </linearGradient>
+         <linearGradient id="progressGradientRest" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#60a5fa;" /> <stop offset="100%" style="stop-color:#93c5fd;" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <div id="app-container" class="hidden opacity-0 transition-opacity duration-500 p-4 pb-0 md:p-8" style="padding-top: env(safe-area-inset-top);">
+        <header class="max-w-6xl mx-auto mb-6 relative z-20 flex justify-between items-center">
+            <h1 id="main-header-title" class="h1-style text-slate-100 truncate pr-4">Accueil</h1>
+            <div id="menu-container" class="relative">
+                <button id="menu-btn" class="p-2 rounded-full bg-slate-700/50 text-slate-300 hover:bg-slate-600/50" aria-label="Ouvrir le menu">
+                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg>
+                </button>
+                 <div id="menu-dropdown" class="menu-dropdown card p-3 absolute top-full right-0 mt-2 w-64 origin-top-right">
+                </div>
+            </div>
+        </header>
+
+        <main id="main-content" class="max-w-6xl mx-auto space-y-6">
+        </main>
+    </div>
+
+    <footer id="app-footer" class="bottom-nav flex items-center justify-around hidden" style="padding-bottom: env(safe-area-inset-bottom);">
+        <button data-view="home" class="nav-btn active flex-1 flex flex-col items-center justify-center p-2">
+            <div class="flex flex-col items-center justify-center gap-1">
+                <span class="icon-outline"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>
+                <span class="icon-solid"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="currentColor"><path d="m12 5.69 5 4.5V18h-2v-6H9v6H7v-7.81l5-4.5M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z"></path></svg></span>
+                <span class="text-xs font-medium">Accueil</span>
+            </div>
+        </button>
+        <button data-view="programs" class="nav-btn flex-1 flex flex-col items-center justify-center p-2">
+            <div class="flex flex-col items-center justify-center gap-1">
+                <span class="icon-outline"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.05 5A5 5 0 0 1 19 8.95M15.05 1A9 9 0 0 1 23 8.95m-8.95-8a5 5 0 0 0-3.54 1.46L2 14.83l5.18 5.18 8.34-8.34a5 5 0 0 0 1.46-3.54m-8.95-8a9 9 0 0 0-6.36 2.64L2 14.83l5.18 5.18 6.36-6.36A9 9 0 0 0 8.95 1Z"></path></svg></span>
+                <span class="icon-solid"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="currentColor"><path d="M7.5 2.5a1 1 0 0 0-1 1v.71L2.1 8.6a3.5 3.5 0 0 0 0 4.95l4.4 4.4v.7a1 1 0 0 0 1 1h.7a1 1 0 0 0 1-1v-.7l4.4-4.4a3.5 3.5 0 0 0 0-4.95L9.2 3.5v-.7a1 1 0 0 0-1-1h-.7ZM15 9.4a1 1 0 0 0-1 1v.7L9.6 15.5a3.5 3.5 0 0 0 0 4.95L14 24.8v.7a1 1 0 0 0 1 1h.7a1 1 0 0 0 1-1v-.7l4.4-4.4a3.5 3.5 0 0 0 0-4.95L16.7 9.4v-.7a1 1 0 0 0-1-1h-.7Z"></path></svg></span>
+                <span class="text-xs font-medium">Programmes</span>
+            </div>
+        </button>
+        <button data-view="stats" class="nav-btn flex-1 flex flex-col items-center justify-center p-2">
+            <div class="flex flex-col items-center justify-center gap-1">
+                <span class="icon-outline"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M18.7 8a2 2 0 0 1 0 2.8l-6 6-4-4-4 4"></path></svg></span>
+                <span class="icon-solid"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="currentColor"><path d="M22 21H2V3h2v16h18v2zM10.76 5.24l-2.82 2.82l-4.24-4.24L2.28 5.24l5.66 5.66l2.82-2.82l5.66 5.66l1.41-1.41l-7.07-7.07z"></path></svg></span>
+                <span class="text-xs font-medium">Stats</span>
+            </div>
+        </button>
+        <button data-view="history" class="nav-btn flex-1 flex flex-col items-center justify-center p-2">
+            <div class="flex flex-col items-center justify-center gap-1">
+                <span class="icon-outline"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4"></path><path d="M12 14v-4"></path><path d="M4 14a8 8 0 1 1 16 0c0 4.4-8 4-8 4s-8 .4-8-4Z"></path></svg></span>
+                <span class="icon-solid"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8s8 3.58 8 8s-3.58 8-8 8zm.5-13H11v6l5.25 3.15l.75-1.23l-4.5-2.67z"></path></svg></span>
+                <span class="text-xs font-medium">Historique</span>
+            </div>
+        </button>
+    </footer>
+
+    <div id="workout-view" class="workout-view"></div>
+
+    <div id="preview-modal" data-modal class="modal fixed inset-0 bg-black/80 flex items-center justify-center z-[150]">
+        <div class="card p-4 max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto relative" data-modal-content>
+            <button class="btn btn-close" data-modal-close aria-label="Fermer la fenêtre">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <div id="preview-title" class="h2-style text-accent mb-4 pr-8"></div>
+            <div id="preview-content" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <div id="custom-modal" data-modal class="modal fixed inset-0 bg-black/80 flex items-center justify-center z-[150]">
+        <div class="card p-5 max-w-sm w-full mx-4 shadow-lg relative" data-modal-content>
+             <button class="btn btn-close" data-modal-close aria-label="Fermer la fenêtre">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <h3 class="h3-style text-accent mb-3 pr-8" id="modal-title"></h3>
+            <p id="modal-message" class="text-secondary mb-5"></p>
+            <div id="modal-actions" class="flex justify-end gap-2"></div>
+        </div>
+    </div>
+    
+    <div id="ai-coach-modal" data-modal class="modal fixed inset-0 bg-black/80 flex items-center justify-center z-[150]">
+        <div class="card p-0 max-w-lg w-full mx-4 flex flex-col max-h-[85vh]" data-modal-content>
+            <header class="p-4 flex justify-between items-center border-b border-slate-200">
+                <div class="flex items-center gap-3">
+                    <div class="h-10 w-10 rounded-full bg-orange-100 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 text-accent"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="h3-style">Coach IA</h3>
+                        <p class="text-xs text-secondary">Conseils fitness & nutrition</p>
+                    </div>
+                </div>
+                <button class="btn btn-close" data-modal-close aria-label="Fermer la fenêtre">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </header>
+            <div id="ai-coach-chat-history" class="p-4 flex-1 flex flex-col gap-4">
+                 <div class="chat-bubble ai">Bonjour ! Je suis votre coach IA. Comment puis-je vous aider aujourd'hui ? Posez-moi une question sur votre entraînement ou votre nutrition.</div>
+            </div>
+            <footer class="p-3 border-t border-slate-200">
+                <form id="ai-coach-form" class="flex items-center gap-2">
+                    <input type="text" id="ai-coach-input" class="input-field flex-1" placeholder="Posez votre question..." required>
+                    <button type="submit" class="btn btn-primary p-3 rounded-lg" aria-label="Envoyer">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </button>
+                </form>
+            </footer>
+        </div>
+    </div>
+
+    <button id="scrollTopBtn" class="hidden fixed bottom-20 right-4 btn btn-primary p-3 rounded-full shadow-lg transition-opacity z-20" aria-label="Remonter en haut">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="m5 15 7-7 7 7"/></svg>
+    </button>
+    
+    <div id="toast-notification" role="alert" aria-live="assertive" class="w-auto max-w-sm p-4 rounded-full bg-emerald-500 text-white text-center shadow-lg">
+        <p id="toast-message"></p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Elements DOM ---
+            const splashScreen = document.getElementById('splash-screen');
+            const progressBar = document.getElementById('progress-bar');
+            const authContainer = document.getElementById('auth-container');
+            const appContainer = document.getElementById('app-container');
+            const appFooter = document.getElementById('app-footer');
+            const mainContent = document.getElementById('main-content');
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const mainHeaderTitle = document.getElementById('main-header-title');
+            const menuBtn = document.getElementById('menu-btn');
+            const menuDropdown = document.getElementById('menu-dropdown');
+            const scrollTopBtn = document.getElementById('scrollTopBtn');
+            const toastElement = document.getElementById('toast-notification');
+            const toastMessage = document.getElementById('toast-message');
+            const workoutView = document.getElementById('workout-view');
+
+            // --- State Management ---
+            const state = {
+                user: { isLoggedIn: false, isGuest: false, name: null, email: null },
+                currentCycleWeek: 1,
+                completedSessions: {},
+                quoteInterval: null,
+                audioEnabled: true,
+                workout: {
+                    inProgress: false,
+                    currentKey: null,
+                    currentPhase: 'warmup',
+                    currentExerciseIndex: 0,
+                    currentSeriesIndex: 0,
+                    currentStepIndex: 0,
+                    timerInterval: null,
+                    remainingTime: 0,
+                    isPaused: false,
+                    currentHiitRound: 0,
+                    isHiitWorkPeriod: false,
+                }
+            };
+            
+            const GUEST_DATA_KEY = 'fitProGuestData';
+            const USER_SESSION_KEY = 'fitProUserSession';
+
+            const headerTitles = { home: "Accueil", programs: "Programmes", stats: "Statistiques", history: "Historique" };
+            const motivationalQuotes = [
+                "La seule mauvaise séance d'entraînement est celle que vous n'avez pas faite.",
+                "La douleur que vous ressentez aujourd'hui sera la force que vous sentirez demain.",
+                "La motivation vous fait commencer. L'habitude vous fait continuer.",
+                "Le corps accomplit ce que l'esprit croit.",
+                "Ne vous arrêtez pas quand vous êtes fatigué. Arrêtez-vous quand vous avez terminé."
+            ];
+            const groupTagClasses = {
+                'PUSH': 'bg-blue-600 text-white', 'PULL': 'bg-red-600 text-white', 'LEGS': 'bg-green-600 text-white',
+                'UPPER': 'bg-purple-600 text-white', 'CARDIO': 'bg-orange-500 text-white', 'REST': 'bg-slate-500 text-white'
+            };
+
+            // ====================================================================================
+            // =========================== NOUVEAU PROGRAMME INTÉGRÉ ============================
+            // ====================================================================================
+            const workoutProgram = {
+                "JOUR 1: PUSH": {
+                    type: "normal",
+                    group: "PUSH",
+                    warmup: {
+                        title: "Échauffement PUSH",
+                        steps: [
+                            { text: { en: "Jumping Rope", fr: "Corde à sauter" }, duration: "5 min", videoUrl: "https://www.tiktok.com/@lauren.jumps/video/7454276229416439073", execution: ["Sautez à un rythme modéré pour élever votre fréquence cardiaque.", "Restez léger sur la pointe des pieds."] },
+                            { text: { en: "Arm Circles", fr: "Cercles de bras" }, duration: "1 min", videoUrl: "https://www.tiktok.com/@therealapbp/video/6875420387191180550", execution: ["Tendez les bras sur les côtés et faites des cercles vers l'avant, puis vers l'arrière."] },
+                            { text: { en: "Dynamic Chest Stretch", fr: "Étirement dynamique poitrine" }, duration: "30s", videoUrl: "https://www.tiktok.com/@teags.weightloss/video/7430387069622504737", execution: ["Ouvrez et fermez les bras horizontalement de manière fluide."] },
+                            { text: { en: "Torso Twists", fr: "Rotations du torse" }, duration: "1 min", videoUrl: "https://www.tiktok.com/@trainingtall/video/7236238626336656686", execution: ["Pivotez le haut de votre corps d'un côté à l'autre, en gardant les hanches stables."] }
+                        ]
+                    },
+                    exercises: [
+                        { name: { en: "Push-ups on Bars", fr: "Pompes sur poignées" }, reps: ["8-15", "9-16", "10-17", "11-18", "12-19", "13-20", "14-21", "15-22"], rest: 90, series: [3, 3, 4, 4, 4, 4, 4, 4], instructions: ["Gardez le corps gainé et aligné.", "Descendez profondément pour un étirement complet."], videoUrl: "https://www.tiktok.com/@fitfrhome/video/7230467352519773483", execution: ["Placez les poignées au sol, un peu plus larges que vos épaules.", "Positionnez-vous en planche, le corps gainé et aligné de la tête aux talons.", "Descendez en fléchissant les coudes jusqu'à ce que votre poitrine soit au niveau des poignées.", "Poussez puissamment pour revenir à la position de départ."] },
+                        { name: { en: "Pike Push-ups", fr: "Pompes piquées" }, reps: ["6-12", "7-13", "8-14", "9-15", "10-16", "8-12", "9-13", "10-14"], rest: 90, series: [3, 3, 3, 3, 3, 4, 4, 4], instructions: ["Ciblez les épaules.", "Contrôlez la descente."], videoUrl: "https://www.tiktok.com/@fitnessfaqs/video/7429155545581423889", execution: ["Mettez-vous en position de 'V inversé', les hanches levées le plus haut possible.", "Fléchissez les coudes pour amener le sommet de votre tête vers le sol.", "Poussez pour revenir à la position de départ."] },
+                        { name: { en: "Band Pull-Apart", fr: "Écarté à l'élastique" }, reps: ["15-20", "16-22", "17-23", "18-24", "20-25", "15-20", "16-22", "17-23"], rest: 60, series: [3, 3, 3, 3, 3, 4, 4, 4], instructions: ["Serrez les omoplates à la fin du mouvement."], videoUrl: "https://www.tiktok.com/@thefitnessmaverick/video/7226310691299347739", execution: ["Tenez la bande de résistance avec les deux mains, bras tendus devant vous à hauteur d'épaules.", "Écartez les bras en tirant sur la bande jusqu'à ce qu'elle touche votre torse.", "Contractez les omoplates à la fin du mouvement.", "Revenez lentement à la position initiale."] },
+                        { name: { en: "Ab Wheel Rollout", fr: "Enroulement avec roue abdominale" }, reps: ["8-15", "9-16", "10-17", "11-18", "12-19", "Max", "Max", "Max"], rest: 60, series: [3, 3, 3, 3, 4, 4, 4, 4], instructions: ["Ne creusez pas le dos.", "Allez aussi loin que possible en contrôlant le mouvement."], videoUrl: "https://www.tiktok.com/@quanbfit/video/7537101366011940151", execution: ["Mettez-vous à genoux (sur le petit tapis), en tenant fermement les poignées de l'Ab Wheel.", "Faites rouler la roue vers l'avant en gardant les abdominaux contractés et le dos droit.", "Utilisez la force de vos abdominaux pour ramener la roue à la position de départ."] }
+                    ],
+                    cooldown: {
+                        title: "Étirements PUSH",
+                        steps: [
+                            { text: { en: "Chest Stretch", fr: "Étirement de la poitrine" }, duration: "30s/côté", videoUrl: "https://www.tiktok.com/@striqfit/video/7408581513735916831", execution: ["Placez l'avant-bras contre un mur, tournez le corps à l'opposé."] },
+                            { text: { en: "Shoulder Stretch", fr: "Étirement de l'épaule" }, duration: "30s/côté", videoUrl: "https://www.tiktok.com/@osteotiaofficial/video/7467617091726740768", execution: ["Passez un bras en travers de votre poitrine et tirez-le doucement avec l'autre main."] },
+                            { text: { en: "Triceps Stretch", fr: "Étirement des triceps" }, duration: "30s/côté", videoUrl: "https://www.tiktok.com/@functional1st/video/7275032166470274346", execution: ["Levez un bras, pliez le coude et tirez-le doucement vers le bas avec l'autre main."] }
+                        ]
+                    }
+                },
+                "JOUR 2: LEGS & CORE": {
+                    type: "normal",
+                    group: "LEGS",
+                    warmup: {
+                        title: "Échauffement LEGS & CORE",
+                        steps: [
+                            { text: { en: "Jumping Rope", fr: "Corde à sauter" }, duration: "5 min", videoUrl: "https://www.tiktok.com/@lauren.jumps/video/7454276229416439073", execution: ["Sautez à un rythme modéré pour préparer vos chevilles et vos mollets."] },
+                            { text: { en: "Leg Swings", fr: "Balanciers de jambes" }, duration: "1 min/côté", videoUrl: "https://www.tiktok.com/@_charihawkins/video/7271995474406559018", execution: ["En appui sur un mur, balancez une jambe d'avant en arrière, puis de gauche à droite."] },
+                            { text: { en: "Bodyweight Squats", fr: "Squats au poids du corps" }, duration: "2x15", videoUrl: "https://www.tiktok.com/@mattoxfitness/video/7439084148305759531", execution: ["Pieds à largeur d'épaules, descendez en position de squat complet."] },
+                            { text: { en: "Hip Circles", fr: "Cercles de hanches" }, duration: "30s/côté", videoUrl: "https://www.tiktok.com/@marijabellydance/video/7190014565311057157", execution: ["Effectuez de grands cercles avec vos hanches dans les deux sens pour lubrifier l'articulation."] }
+                        ]
+                    },
+                    exercises: [
+                        { name: { en: "Bodyweight Squats", fr: "Squats au poids du corps" }, reps: ["15-25", "16-26", "17-27", "18-28", "20-30", "22-32", "24-34", "25-35"], rest: 60, series: [4, 4, 4, 4, 5, 5, 5, 5], instructions: ["Gardez la poitrine haute et le dos droit.", "Poussez sur les talons pour remonter."], videoUrl: "https://www.tiktok.com/@mattoxfitness/video/7439084148305759531", execution: ["Debout, pieds à la largeur des épaules, dos droit.", "Descendez comme pour vous asseoir sur une chaise, en gardant la poitrine haute et les talons au sol.", "Arrêtez-vous lorsque vos cuisses sont parallèles au sol (ou plus bas si possible).", "Poussez sur vos talons pour remonter."] },
+                        { name: { en: "Walking Lunges", fr: "Fentes marchées" }, reps: ["12-20", "13-21", "14-22", "15-23", "16-24", "17-25", "18-26", "20-28"], rest: 90, series: [3, 3, 3, 3, 4, 4, 4, 4], instructions: ["Faites de grands pas.", "Le genou arrière doit frôler le sol."], videoUrl: "https://www.tiktok.com/@xtinefit/video/7324425201020587269", execution: ["Faites un grand pas en avant avec une jambe.", "Fléchissez les deux genoux pour descendre jusqu'à ce que le genou arrière frôle le sol.", "Poussez sur la jambe avant pour vous redresser et avancer directement dans la fente suivante avec l'autre jambe."] },
+                        { name: { en: "Banded Glute Bridges", fr: "Ponts fessiers avec élastique" }, reps: ["15-25", "16-26", "17-27", "18-28", "20-30", "22-32", "24-34", "25-35"], rest: 60, series: [3, 3, 3, 4, 4, 4, 4, 4], instructions: ["Contractez fortement les fessiers en haut.", "Poussez les genoux vers l'extérieur."], videoUrl: "https://www.tiktok.com/@dominiqueneto_fitness/video/7416106829899468074", execution: ["Allongez-vous sur le dos, genoux fléchis, et placez la bande de résistance juste au-dessus de vos genoux.", "Poussez vos genoux vers l'extérieur pour maintenir la tension sur la bande.", "Levez vos hanches vers le plafond en contractant fortement les fessiers.", "Redescendez en contrôlant le mouvement."] },
+                        { name: { en: "Plank", fr: "Planche" }, reps: ["Max", "Max", "Max", "Max", "Max", "Max", "Max", "Max"], rest: 60, series: [3, 3, 3, 3, 4, 4, 4, 4], instructions: ["Gardez le corps parfaitement aligné.", "Ne laissez pas les hanches s'affaisser."], videoUrl: "https://www.tiktok.com/@tiboinshape/video/7350333385014775073", execution: ["Mettez-vous en appui sur les avant-bras et la pointe des pieds.", "Gardez votre corps parfaitement aligné de la tête aux talons.", "Contractez vos abdominaux et vos fessiers pour éviter de creuser le dos."] }
+                    ],
+                    cooldown: {
+                        title: "Étirements LEGS & CORE",
+                        steps: [
+                            { text: { en: "Quad Stretch", fr: "Étirement des quadriceps" }, duration: "30s/côté", videoUrl: "https://www.tiktok.com/@movementbydavid/video/6989974591703682310", execution: ["Attrapez votre cheville et ramenez votre talon vers votre fesse."] },
+                            { text: { en: "Hamstring Stretch", fr: "Étirement des ischio-jambiers" }, duration: "30s/côté", videoUrl: "https://www.tiktok.com/@movementbydavid/video/7423090963175738655", execution: ["Asseyez-vous, tendez une jambe et penchez-vous doucement en avant."] },
+                            { text: { en: "Glute Stretch", fr: "Étirement des fessiers" }, duration: "30s/côté", videoUrl: "https://www.tiktok.com/@crystal.ortho.pt/video/7515473596915928350", execution: ["Allongé, croisez une cheville sur le genou opposé et tirez vers vous."] }
+                        ]
+                    }
+                },
+                "JOUR 3: CARDIO & GRIP": {
+                    type: "normal", 
+                    group: "CARDIO",
+                    warmup: {
+                        title: "Échauffement Cardio",
+                        steps: [
+                            { text: { en: "Light Jog on the Spot", fr: "Course légère sur place" }, duration: "2 min", videoUrl: "https://www.tiktok.com/@officialsihle/video/7147395107103329542", execution: ["Trottinez sur place en montant légèrement les genoux."] },
+                            { text: { en: "Jumping Jacks", fr: "Jumping Jacks" }, duration: "2x30s", videoUrl: "https://www.tiktok.com/@jessica.mellet/video/7158509561387764998", execution: ["Sautez en écartant les pieds et en levant les bras simultanément."] },
+                            { text: { en: "Wrist Circles", fr: "Cercles de poignets" }, duration: "30s", videoUrl: "https://www.tiktok.com/@freedomcalifitness/video/7305577510522162475", execution: ["Faites des cercles lents et contrôlés avec vos poignets dans les deux sens."] }
+                        ]
+                    },
+                    exercises: [
+                        { name: { en: "Jump Rope HIIT", fr: "HIIT Corde à sauter" }, reps: ["10 Rounds", "11 Rounds", "12 Rounds", "13 Rounds", "14 Rounds", "15 Rounds", "15 Rounds", "15 Rounds"], series: [1, 1, 1, 1, 1, 1, 1, 1], rest: 120, instructions: ["Ceci est un entraînement fractionné : 40s d'effort, 20s de repos."], videoUrl: "https://www.tiktok.com/@sarahjumprope/video/7502059794824613142", execution: ["Pour chaque round : sautez à haute intensité pendant 40 secondes.", "Ensuite, reposez-vous pendant 20 secondes.", "Répétez pour le nombre de rounds indiqué dans l'objectif."] },
+                        { name: { en: "Hand Gripper", fr: "Pinces de musculation" }, reps: ["Max", "Max", "Max", "Max", "Max", "Max", "Max", "Max"], rest: 60, series: [3, 3, 3, 4, 4, 4, 4, 5], instructions: ["Effectuez les séries pour chaque main.", "Serrez aussi fort que possible."], videoUrl: "https://www.tiktok.com/@hanayamablack/video/7245791883186752810", execution: ["Tenez la pince fermement dans une main.", "Serrez la poignée complètement jusqu'à ce que les deux côtés se touchent.", "Relâchez de manière contrôlée et répétez jusqu'à l'échec.", "Changez de main après le temps de repos."] }
+                    ],
+                    cooldown: {
+                        title: "Retour au calme Cardio",
+                        steps: [
+                            { text: { en: "Calf Stretch", fr: "Étirement des mollets" }, duration: "30s/côté", videoUrl: "https://www.tiktok.com/@marathonptny/video/7499200697775476014", execution: ["Face à un mur, reculez une jambe en gardant le talon au sol."] },
+                            { text: { en: "Forearm Stretch", fr: "Étirement des avant-bras" }, duration: "30s/côté", videoUrl: "https://www.tiktok.com/@justin_agustin/video/7126641757701311749", execution: ["Tendez un bras et tirez doucement vos doigts vers vous, paume vers le haut puis vers le bas."] }
+                        ]
+                    }
+                },
+                "JOUR 4: PULL & SHOULDERS": {
+                    type: "normal",
+                    group: "PULL",
+                     warmup: {
+                        title: "Échauffement PULL",
+                        steps: [
+                            { text: { en: "Jumping Rope", fr: "Corde à sauter" }, duration: "5 min", videoUrl: "https://www.tiktok.com/@lauren.jumps/video/7454276229416439073", execution: ["Sautez à un rythme modéré pour élever votre fréquence cardiaque.", "Restez léger sur la pointe des pieds."] },
+                            { text: { en: "Arm Circles", fr: "Cercles de bras" }, duration: "1 min", videoUrl: "https://www.tiktok.com/@therealapbp/video/6875420387191180550", execution: ["Tendez les bras sur les côtés et faites des cercles vers l'avant, puis vers l'arrière."] },
+                        ]
+                    },
+                    exercises: [
+                        { name: { en: "Banded Rows", fr: "Tirage avec élastique" }, reps: ["12-20", "13-21", "14-22", "15-23", "16-24", "17-25", "18-26", "20-28"], rest: 75, series: [4, 4, 4, 4, 5, 5, 5, 5], instructions: ["Gardez le dos droit.", "Serrez les omoplates à chaque répétition."], videoUrl: "https://www.tiktok.com/@thegravgear/video/7407432348133772549", execution: ["Asseyez-vous au sol, jambes tendues, et passez l'élastique autour de vos pieds.", "Tenez les deux extrémités de la bande, le dos droit.", "Tirez la bande vers votre abdomen en serrant les omoplates.", "Revenez lentement à la position de départ."] },
+                        { name: { en: "Pike Push-ups", fr: "Pompes piquées" }, reps: ["6-12", "7-13", "8-14", "9-15", "10-16", "8-12", "9-13", "10-14"], rest: 90, series: [3, 3, 3, 3, 3, 4, 4, 4], instructions: ["Ciblez les épaules.", "Contrôlez la descente."], videoUrl: "https://www.tiktok.com/@fitnessfaqs/video/7429155545581423889", execution: ["Mettez-vous en position de 'V inversé', les hanches levées le plus haut possible.", "Fléchissez les coudes pour amener le sommet de votre tête vers le sol.", "Poussez pour revenir à la position de départ."] },
+                        { name: { en: "Band Pull-Apart", fr: "Écarté à l'élastique" }, reps: ["15-20", "16-22", "17-23", "18-24", "20-25", "15-20", "16-22", "17-23"], rest: 60, series: [3, 3, 3, 3, 3, 4, 4, 4], instructions: ["Serrez les omoplates à la fin du mouvement."], videoUrl: "https://www.tiktok.com/@thefitnessmaverick/video/7226310691299347739", execution: ["Tenez la bande de résistance avec les deux mains, bras tendus devant vous à hauteur d'épaules.", "Écartez les bras en tirant sur la bande jusqu'à ce qu'elle touche votre torse.", "Revenez lentement à la position initiale."] },
+                        { name: { en: "Ab Wheel Rollout", fr: "Enroulement avec roue abdominale" }, reps: ["8-15", "9-16", "10-17", "11-18", "12-19", "Max", "Max", "Max"], rest: 60, series: [3, 3, 3, 3, 4, 4, 4, 4], instructions: ["Ne creusez pas le dos.", "Allez aussi loin que possible en contrôlant le mouvement."], videoUrl: "https://www.tiktok.com/@quanbfit/video/7537101366011940151", execution: ["Mettez-vous à genoux, en tenant fermement les poignées de l'Ab Wheel.", "Faites rouler la roue vers l'avant en gardant les abdominaux contractés.", "Utilisez la force de vos abdominaux pour ramener la roue à la position de départ."] }
+                    ],
+                    cooldown: {
+                        title: "Étirements PULL",
+                        steps: [
+                            { text: { en: "Lat Stretch", fr: "Étirement du grand dorsal" }, duration: "30s/côté", videoUrl: "https://www.tiktok.com/@movementbydavid/video/7057178011233471791", execution: ["Levez un bras et penchez-vous sur le côté opposé."] },
+                            { text: { en: "Upper Back Stretch", fr: "Étirement du haut du dos" }, duration: "30s", videoUrl: "https://www.tiktok.com/@inflowwithalli/video/7437935039872027946", execution: ["Entrecroisez vos doigts et poussez vos mains vers l'avant en arrondissant le dos."] },
+                            { text: { en: "Shoulder Stretch", fr: "Étirement de l'épaule" }, duration: "30s/côté", videoUrl: "https://www.tiktok.com/@osteotiaofficial/video/7467617091726740768", execution: ["Passez un bras en travers de votre poitrine et tirez-le doucement avec l'autre main."] }
+                        ]
+                    }
+                },
+                 "JOUR 5: FULL BODY CIRCUIT": {
+                    type: "hiit",
+                    group: "UPPER", // Using UPPER for color variety, but it's a full body workout
+                    warmup: {
+                        title: "Échauffement Full Body",
+                        steps: [
+                             { text: { en: "Jumping Rope", fr: "Corde à sauter" }, duration: "5 min", videoUrl: "https://www.tiktok.com/@lauren.jumps/video/7454276229416439073", execution: ["Élevez progressivement votre rythme cardiaque."] },
+                             { text: { en: "Bodyweight Squats & Arm Circles", fr: "Squats & Cercles de bras" }, duration: "2 min", videoUrl: "https://www.tiktok.com/@mattoxfitness/video/7439084148305759531", execution: ["Alternez des squats au poids du corps et des cercles de bras pour un échauffement complet."] }
+                        ]
+                    },
+                    exercises: [
+                        { name: { en: "Jumping Rope", fr: "Corde à sauter" }, videoUrl: "https://www.tiktok.com/@lauren.jumps/video/7454276229416439073", execution: ["Maintenez un rythme rapide et constant."] },
+                        { name: { en: "Push-ups on Bars", fr: "Pompes sur poignées" }, videoUrl: "https://www.tiktok.com/@fitfrhome/video/7230467352519773483", execution: ["Gardez le corps droit et descendez complètement."] },
+                        { name: { en: "Bodyweight Squats", fr: "Squats au poids du corps" }, videoUrl: "https://www.tiktok.com/@mattoxfitness/video/7439084148305759531", execution: ["Descendez bas en gardant la poitrine haute."] },
+                        { name: { en: "Banded Rows", fr: "Tirage avec élastique" }, videoUrl: "https://www.tiktok.com/@thegravgear/video/7407432348133772549", execution: ["Serrez les omoplates à chaque tirage."] },
+                        { name: { en: "Plank", fr: "Planche" }, videoUrl: "https://www.tiktok.com/@tiboinshape/video/7350333385014775073", execution: ["Contractez les abdominaux et les fessiers."] }
+                    ],
+                    series: [3, 3, 3, 3, 4, 4, 4, 4], // Represents total rounds of the circuit
+                    workRest: [
+                        { work: 45, rest: 15 }, { work: 45, rest: 15 }, { work: 45, rest: 15 }, { work: 45, rest: 15 },
+                        { work: 50, rest: 10 }, { work: 50, rest: 10 }, { work: 50, rest: 10 }, { work: 50, rest: 10 }
+                    ],
+                    instructions: ["Effectuez chaque exercice l'un après l'autre.", "Prenez une plus longue pause (90s) après chaque tour complet."],
+                    cooldown: {
+                        title: "Étirements Full Body",
+                        steps: [
+                            { text: { en: "Full Body Stretch", fr: "Étirement complet du corps" }, duration: "3 min", videoUrl: "https://www.tiktok.com/@saskia.scherer/video/7201389808389606661", execution: ["Étirez doucement tous les principaux groupes musculaires : jambes, dos, poitrine, épaules."] }
+                        ]
+                    }
+                },
+                "JOUR 6: ACTIVE REST": {
+                    type: "active_rest",
+                    group: "REST",
+                    exercises: [
+                        { name: { en: "Active Recovery", fr: "Récupération Active" }, reps: "30-45 min", series: [1], instructions: ["Objectif : bouger doucement pour favoriser la circulation et réduire les courbatures."], execution: ["Aujourd'hui, l'objectif est d'aider votre corps à récupérer.", "Choisissez une activité de faible intensité que vous aimez :", "- Marche rapide (30-45 minutes)", "- Yoga léger ou séance de mobilité", "- Balade à vélo tranquille", "L'important est de bouger sans forcer. Pensez aussi à bien vous hydrater."] }
+                    ]
+                },
+                "JOUR 7: FULL REST": {
+                    type: "full_rest",
+                    group: "REST",
+                    exercises: [
+                        { name: { en: "Complete Rest Day", fr: "Jour de Repos Complet" }, reps: "Journée", series: [1], instructions: ["Le repos est la clé de la progression. Validez cette journée pour recharger les batteries."], execution: ["Félicitations pour avoir complété une semaine d'entraînement.", "Le repos complet est essentiel pour la reconstruction musculaire, l'équilibre hormonal et la prévention des blessures.", "Concentrez-vous sur un sommeil de qualité (7-9h) et une alimentation riche en nutriments.", "Profitez de cette journée pour vous détendre et vous préparer mentalement pour la semaine à venir."] }
+                    ]
+                }
+            };
+            
+            // ====================================================================================
+            // ========================= FIN DU NOUVEAU PROGRAMME ===============================
+            // ====================================================================================
+
+
+            // --- Initialization ---
+            function init() {
+                setupEventListeners();
+                const session = JSON.parse(localStorage.getItem(USER_SESSION_KEY));
+                if (session && session.isLoggedIn) {
+                    state.user = session;
+                    loadUserData();
+                    startApp();
+                } else {
+                    authContainer.classList.remove('hidden');
+                }
+            }
+
+            // --- State Persistence & Auth ---
+            function loadUserData() {
+                try {
+                    const savedData = JSON.parse(localStorage.getItem(state.user.email));
+                    if (savedData) {
+                        state.currentCycleWeek = savedData.currentCycleWeek || 1;
+                        state.completedSessions = savedData.completedSessions || {};
+                    }
+                } catch (error) {
+                    console.error("Failed to load user data:", error);
+                }
+            }
+
+            function loadGuestData() {
+                 try {
+                    const savedData = JSON.parse(localStorage.getItem(GUEST_DATA_KEY));
+                    if (savedData) {
+                        state.currentCycleWeek = savedData.currentCycleWeek || 1;
+                        state.completedSessions = savedData.completedSessions || {};
+                    }
+                } catch (error) {
+                    console.error("Failed to load guest data:", error);
+                }
+            }
+
+            function saveState() {
+                try {
+                    const dataToSave = {
+                        currentCycleWeek: state.currentCycleWeek,
+                        completedSessions: state.completedSessions
+                    };
+                    if (state.user.isGuest) {
+                        localStorage.setItem(GUEST_DATA_KEY, JSON.stringify(dataToSave));
+                    } else if (state.user.isLoggedIn) {
+                        localStorage.setItem(state.user.email, JSON.stringify(dataToSave));
+                    }
+                } catch (error) {
+                    console.error("Failed to save state to localStorage:", error);
+                    showCustomModal("Erreur de sauvegarde", "Votre progression n'a pas pu être sauvegardée.");
+                }
+            }
+
+            function handleLogin(email, password) {
+                const userData = JSON.parse(localStorage.getItem(email));
+                // NOTE: In a real app, password would be hashed and checked on a server.
+                if (userData && userData.password === password) {
+                    state.user = { isLoggedIn: true, isGuest: false, name: userData.name, email: email };
+                    localStorage.setItem(USER_SESSION_KEY, JSON.stringify(state.user));
+                    loadUserData();
+                    startApp();
+                } else {
+                    showCustomModal("Erreur", "Email ou mot de passe incorrect.");
+                }
+            }
+
+            function handleRegister(name, email, password) {
+                if (localStorage.getItem(email)) {
+                    showCustomModal("Erreur", "Un compte avec cet email existe déjà.");
+                    return;
+                }
+                const guestData = JSON.parse(localStorage.getItem(GUEST_DATA_KEY));
+                // In a real app, never store password in plain text.
+                const newUserData = {
+                    name,
+                    password,
+                    currentCycleWeek: guestData?.currentCycleWeek || 1,
+                    completedSessions: guestData?.completedSessions || {}
+                };
+                localStorage.setItem(email, JSON.stringify(newUserData));
+                localStorage.removeItem(GUEST_DATA_KEY);
+                handleLogin(email, password);
+            }
+            
+            function handleGuestMode() {
+                state.user = { isLoggedIn: false, isGuest: true, name: 'Invité' };
+                loadGuestData();
+                startApp();
+            }
+
+            function handleLogout() {
+                const title = state.user.isGuest ? 'Quitter le mode invité' : 'Déconnexion';
+                const message = state.user.isGuest ? 'Voulez-vous vous connecter ou créer un compte ? Votre progression actuelle sera perdue si vous ne créez pas de compte.' : 'Voulez-vous vraiment vous déconnecter ?';
+                
+                showCustomModal(title, message, 'confirm', {
+                    onConfirm: () => {
+                        localStorage.removeItem(GUEST_DATA_KEY);
+                        localStorage.removeItem(USER_SESSION_KEY);
+                        
+                        Object.assign(state, {
+                            user: { isLoggedIn: false, isGuest: false, name: null, email: null },
+                            currentCycleWeek: 1,
+                            completedSessions: {},
+                        });
+
+                        appContainer.classList.add('hidden', 'opacity-0');
+                        appFooter.classList.add('hidden');
+                        authContainer.classList.remove('hidden');
+                        showAuthView('auth-choice-view');
+                    },
+                    confirmText: state.user.isGuest ? 'Quitter' : 'Déconnexion'
+                });
+            }
+            
+            function startApp() {
+                authContainer.classList.add('hidden');
+                appContainer.classList.remove('hidden');
+                setTimeout(() => appContainer.classList.remove('opacity-0'), 50);
+                appFooter.classList.remove('hidden');
+                renderMenuView();
+                showView('home'); 
+            }
+
+            function setupEventListeners() {
+                document.getElementById('show-login-btn').addEventListener('click', () => showAuthView('login-view'));
+                document.getElementById('show-register-btn').addEventListener('click', () => showAuthView('register-view'));
+                document.getElementById('guest-mode-btn').addEventListener('click', handleGuestMode);
+                document.getElementById('back-to-choice-1').addEventListener('click', () => showAuthView('auth-choice-view'));
+                document.getElementById('back-to-choice-2').addEventListener('click', () => showAuthView('auth-choice-view'));
+
+                document.getElementById('login-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    handleLogin(document.getElementById('login-email').value, document.getElementById('login-password').value);
+                });
+                document.getElementById('register-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    handleRegister(document.getElementById('register-name').value, document.getElementById('register-email').value, document.getElementById('register-password').value);
+                });
+
+                navButtons.forEach(btn => btn.addEventListener('click', () => showView(btn.dataset.view)));
+                menuBtn.addEventListener('click', (e) => { e.stopPropagation(); menuDropdown.classList.toggle('open'); });
+                document.addEventListener('click', (e) => {
+                    if (menuDropdown.classList.contains('open') && !menuBtn.contains(e.target) && !e.target.closest('#menu-dropdown')) {
+                        menuDropdown.classList.remove('open');
+                    }
+                    const modal = e.target.closest('[data-modal]');
+                    if (modal && e.target.hasAttribute('data-modal')) {
+                         closeModal(modal.id);
+                    }
+                    if (e.target.closest('[data-modal-close]')) {
+                        closeModal(e.target.closest('[data-modal]').id);
+                    }
+                });
+                scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+                window.addEventListener('scroll', () => {
+                    scrollTopBtn.classList.toggle('hidden', window.scrollY < 300);
+                }, { passive: true });
+                
+                document.getElementById('ai-coach-form').addEventListener('submit', handleAiCoachSubmit);
+            }
+            
+            function showAuthView(viewId) {
+                ['auth-choice-view', 'login-view', 'register-view'].forEach(id => {
+                    document.getElementById(id).classList.add('hidden');
+                });
+                document.getElementById(viewId).classList.remove('hidden');
+            }
+
+            function showView(viewId) {
+                if (state.quoteInterval) {
+                    clearInterval(state.quoteInterval);
+                    state.quoteInterval = null;
+                }
+
+                const views = {
+                    home: renderHomeView,
+                    programs: renderProgramsView,
+                    stats: renderStatsView,
+                    history: renderHistoryView
+                };
+                mainContent.innerHTML = `<div id="${viewId}-view" class="space-y-6"></div>`;
+                if (views[viewId]) {
+                    views[viewId]();
+                }
+
+                if (viewId === 'home') {
+                    displayQuote(); 
+                    state.quoteInterval = setInterval(displayQuote, 30000); 
+                }
+
+                navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.view === viewId));
+                mainHeaderTitle.textContent = headerTitles[viewId] || "Fitness PRO";
+            }
+
+            function renderWeeklyProgressionHTML(week) {
+                const workoutKeys = Object.keys(workoutProgram);
+                const totalSessionsInWeek = workoutKeys.length;
+                const completedInWeek = workoutKeys.filter(key => isSessionCompleted(key, week)).length;
+                
+                let currentDayIndex = workoutKeys.findIndex(key => !isSessionCompleted(key, week));
+                if (currentDayIndex === -1 && completedInWeek > 0) {
+                    currentDayIndex = totalSessionsInWeek;
+                } else if (currentDayIndex === -1) {
+                    currentDayIndex = 0;
+                }
+
+                let daysHTML = workoutKeys.map((key, index) => {
+                    const dayNumber = index + 1;
+                    const workout = workoutProgram[key];
+                    const groupName = workout.group;
+                    const groupChip = workout ? `<div class="chip ${groupTagClasses[workout.group]} text-[9px] py-0.5 px-1.5 mt-1">${groupName}</div>` : '<div class="h-5"></div>';
+                    let circleClass = 'bg-slate-200 text-slate-500';
+                    let dayLabelClass = 'text-secondary';
+
+                    if (index < currentDayIndex) {
+                        circleClass = 'bg-slate-700 text-white';
+                    } else if (index === currentDayIndex && index < totalSessionsInWeek) {
+                        circleClass = 'bg-white border-2 border-accent text-accent';
+                        dayLabelClass = 'font-bold text-accent';
+                    }
+
+                    return `
+                        <div class="flex flex-col items-center text-center flex-1 min-w-0 p-0.5">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-base ${circleClass}">
+                                ${dayNumber}
+                            </div>
+                            ${groupChip}
+                            <span class="text-[10px] ${dayLabelClass}">Jour</span>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="card p-4">
+                        <h3 class="h3-style mb-4">Progression de la semaine</h3>
+                        <div class="flex justify-between items-start">
+                            ${daysHTML}
+                        </div>
+                        <div class="flex justify-between text-xs mt-3 pt-3 border-t border-slate-200">
+                            <span class="font-semibold text-secondary">${completedInWeek} / ${totalSessionsInWeek} séances</span>
+                            <span class="font-bold text-accent">Semaine ${week}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderHomeView() {
+                const container = document.getElementById('home-view');
+                if (!container) return;
+
+                const nextWorkoutKey = Object.keys(workoutProgram).find(key => !isSessionCompleted(key));
+                let nextWorkoutHTML = '';
+
+                if (nextWorkoutKey) {
+                    const workout = workoutProgram[nextWorkoutKey];
+                    const colorClass = groupTagClasses[workout.group] || '';
+                    nextWorkoutHTML = `
+                        <div class="card p-5">
+                            <h3 class="h3-style mb-3">Prochaine séance :</h3>
+                            <div class="flex flex-col gap-2 mb-4">
+                                <div class="chip ${colorClass} self-start">${workout.group}</div>
+                                <h2 class="h2-style text-accent">${nextWorkoutKey}</h2>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <button class="btn btn-primary flex-1 start-btn" data-workout="${nextWorkoutKey}">Commencer</button>
+                                <button class="btn btn-secondary p-3 preview-btn" data-workout="${nextWorkoutKey}" aria-label="Aperçu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                            </div>
+                        </div>`;
+                } else {
+                    nextWorkoutHTML = `
+                        <div class="card p-5">
+                            <h3 class="h2-style text-emerald-500 mb-3">🎉 Semaine terminée !</h3>
+                            <p class="text-secondary mb-4">Excellent travail ! Vous avez terminé toutes les séances pour la semaine ${state.currentCycleWeek}.</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button id="next-week-btn-home" class="btn btn-primary">Semaine Suivante</button>
+                                <button id="reset-cycle-btn-home" class="btn btn-danger">Réinitialiser</button>
+                            </div>
+                        </div>`;
+                }
+                
+                container.innerHTML = `
+                    <div class="info-banner flex items-center gap-3">
+                        <div class="flex-shrink-0 h-12 w-12 rounded-full bg-orange-500/20 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-orange-400" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 id="welcome-message" class="h2-style text-slate-100">${getGreeting()}, ${state.user.name}!</h2>
+                            <p id="cycle-week-display" class="mt-1 text-sm font-medium text-slate-400">Cycle de 8 Semaines - Semaine ${state.currentCycleWeek}</p>
+                        </div>
+                    </div>
+                    <div class="text-center px-4 h-10 flex items-center justify-center">
+                        <p id="scrolling-quote" class="glowing-quote font-accent text-base text-slate-400 italic"></p>
+                    </div>
+                    
+                    ${renderWeeklyProgressionHTML(state.currentCycleWeek)}
+                    
+                    <button id="ai-coach-btn" class="card p-4 flex items-center gap-4 w-full">
+                        <div class="h-12 w-12 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0">
+                           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-7 w-7 text-accent"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="h3-style text-left">Coach IA</h3>
+                            <p class="text-sm text-secondary text-left">Posez vos questions sur le fitness et la nutrition.</p>
+                        </div>
+                    </button>
+
+                    ${nextWorkoutHTML}
+                `;
+                
+                if (!nextWorkoutKey) {
+                    document.getElementById('next-week-btn-home').onclick = () => document.getElementById('next-week-btn').click();
+                    document.getElementById('reset-cycle-btn-home').onclick = () => document.getElementById('reset-cycle-btn').click();
+                }
+
+                document.getElementById('ai-coach-btn').addEventListener('click', () => openModal('ai-coach-modal'));
+
+                updateStats();
+                attachUniversalEventListeners(container);
+            }
+
+            function renderProgramsView() {
+                const container = document.getElementById('programs-view');
+                if (!container) return;
+                
+                let contentHTML = '';
+                for (let week = 1; week <= 8; week++) {
+                    const completedInWeek = Object.keys(workoutProgram).filter(key => isSessionCompleted(key, week)).length;
+                    const weekProgress = Math.round((completedInWeek / Object.keys(workoutProgram).length) * 100);
+
+                    const workoutsHTML = Object.keys(workoutProgram).map(key => {
+                        const completed = isSessionCompleted(key, week);
+                        const workout = workoutProgram[key];
+                        const colorClass = groupTagClasses[workout.group] || '';
+                        
+                        return `
+                        <div class="flex items-center p-3 rounded-lg ${completed ? 'bg-emerald-50' : 'bg-slate-100'}">
+                            <div class="flex-1">
+                                <div class="chip ${colorClass} mb-1.5">${workout.group}</div>
+                                <span class="font-semibold ${completed ? 'text-emerald-700' : ''}">${key}</span>
+                            </div>
+                            <div class="flex gap-2 pl-3">
+                                <button class="btn btn-secondary p-3 preview-btn" data-workout="${key}" data-week="${week}" aria-label="Aperçu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                                ${completed ? `<button class="btn btn-warning p-3 undo-btn" data-workout="${key}" data-week="${week}" aria-label="Annuler"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M3 2v6h6"/><path d="M21 12A9 9 0 0 0 6 5.3L3 8"/></svg></button>` : `<button class="btn btn-primary p-3 start-btn" data-workout="${key}" data-week="${week}" aria-label="Démarrer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>`}
+                            </div>
+                        </div>`;
+                    }).join('');
+
+                    contentHTML += `
+                        <details class="card no-hover overflow-hidden" ${week === state.currentCycleWeek ? 'open' : ''}>
+                            <summary class="p-4 cursor-pointer flex justify-between items-center bg-slate-50">
+                                <h3 class="h3-style">Semaine ${week}</h3>
+                                <div class="flex items-center gap-3">
+                                    <span class="stats-text text-sm font-semibold ${weekProgress === 100 ? 'text-emerald-500' : 'text-accent'}">${weekProgress}%</span>
+                                    <div class="w-20 bg-slate-200 rounded-full h-2"><div class="bg-gradient-to-r ${weekProgress === 100 ? 'from-emerald-500 to-green-500' : 'from-orange-500 to-amber-500'} h-2 rounded-full" style="width: ${weekProgress}%"></div></div>
+                                </div>
+                            </summary>
+                            <div class="p-3 space-y-2">${workoutsHTML}</div>
+                        </details>
+                    `;
+                }
+                container.innerHTML = contentHTML;
+                attachUniversalEventListeners(container);
+            }
+
+            function renderStatsView() {
+                const container = document.getElementById('stats-view');
+                if (!container) return;
+                
+                container.innerHTML = `
+                    ${renderWeeklyProgressionHTML(state.currentCycleWeek)}
+                    
+                    <div class="card p-5 no-hover">
+                        <div class="grid grid-cols-2 gap-x-4">
+                            <div>
+                                <h3 class="font-title text-sm font-semibold mb-2">Cette Semaine (S${state.currentCycleWeek})</h3>
+                                <div id="weekly-stats-container" class="grid grid-cols-2 gap-1 text-center"></div>
+                            </div>
+                            <div class="border-l border-slate-200 pl-4">
+                                <h3 class="font-title text-sm font-semibold mb-2">Progression Totale</h3>
+                                <div id="global-stats-container" class="grid grid-cols-2 gap-1 text-center"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card p-4"><h3 class="h3-style mb-3">Progression par Semaine</h3><canvas id="weeklyProgressChart"></canvas></div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="card p-4"><h3 class="h3-style mb-3">Répartition par Groupe</h3><canvas id="muscleGroupChart"></canvas></div>
+                        <div class="space-y-6">
+                             <div class="card p-4"><h3 class="h3-style mb-3">Séries par Groupe</h3><div id="setsPerGroupContainer" class="space-y-2"></div></div>
+                             <div class="card p-4 text-center">
+                                 <h3 class="h3-style mb-1">Meilleure Série</h3>
+                                 <p class="stats-text text-4xl font-extrabold text-accent">${calculateWorkoutStreak()}</p>
+                                 <p class="text-secondary mt-1">Jours d'entraînement consécutifs</p>
+                            </div>
+                        </div>
+                    </div>`;
+                
+                updateStats();
+                
+                const barCtx = document.getElementById('weeklyProgressChart').getContext('2d');
+                new Chart(barCtx, { type: 'bar', data: { labels: Array.from({ length: 8 }, (_, i) => `S${i + 1}`), datasets: [{ label: '% Complétion', data: Array.from({ length: 8 }, (_, i) => Object.keys(workoutProgram).filter(key => isSessionCompleted(key, i + 1)).length * 100 / Object.keys(workoutProgram).length), backgroundColor: 'rgba(255, 107, 0, 0.6)', borderColor: 'rgba(255, 107, 0, 1)', borderWidth: 1, borderRadius: 5 }] }, options: { responsive: true, scales: { y: { beginAtZero: true, max: 100, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { color: '#5A6474' } }, x: { grid: { display: false }, ticks: { color: '#5A6474' } } }, plugins: { legend: { display: false } } } });
+
+                const muscleGroupData = Object.keys(groupTagClasses).reduce((acc, group) => ({...acc, [group]: 0}), {});
+                const setsPerGroup = {...muscleGroupData};
+                Object.keys(state.completedSessions).forEach(key => {
+                    const [workoutKey, weekStr] = key.split('|');
+                    if (state.completedSessions[key].completed) {
+                        const workout = workoutProgram[workoutKey];
+                        if (workout && workout.group) {
+                            muscleGroupData[workout.group]++;
+                            if(workout.type === 'normal') workout.exercises.forEach((_, idx) => { setsPerGroup[workout.group] += getSeriesForWeek(workoutKey, idx, parseInt(weekStr)) });
+                            else if (workout.type === 'hiit') setsPerGroup[workout.group] += getSeriesForWeek(workoutKey, 0, parseInt(weekStr)) * workout.exercises.length;
+                        }
+                    }
+                });
+                
+                const doughnutCtx = document.getElementById('muscleGroupChart').getContext('2d');
+                new Chart(doughnutCtx, { type: 'doughnut', data: { labels: Object.keys(muscleGroupData), datasets: [{ data: Object.values(muscleGroupData), backgroundColor: ['#3b82f6', '#ef4444', '#22c55e', '#a855f7', '#f97316', '#64748b'], borderColor: '#F8FAFC', borderWidth: 3 }] }, options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#111827', boxWidth: 12, padding: 15 } } } } });
+                
+                const setsContainer = document.getElementById('setsPerGroupContainer');
+                const groupColorsUI = {'PUSH': 'bg-blue-500', 'PULL': 'bg-red-500', 'LEGS': 'bg-green-500', 'UPPER': 'bg-purple-500', 'CARDIO': 'bg-orange-500', 'REST': 'bg-slate-500'};
+                let setsHTML = '';
+                Object.keys(setsPerGroup).forEach(group => { if (setsPerGroup[group] > 0) setsHTML += `<div class="flex justify-between items-center text-sm"><span class="flex items-center gap-2 font-semibold"><span class="h-2 w-2 rounded-full ${groupColorsUI[group]}"></span>${group}</span><span class="font-bold stats-text">${setsPerGroup[group]} séries</span></div>` });
+                setsContainer.innerHTML = setsHTML || `<p class="text-sm text-secondary text-center">Aucune série complétée.</p>`;
+            }
+
+            function renderHistoryView() {
+                const container = document.getElementById('history-view');
+                if (!container) return;
+
+                const completedList = Object.keys(state.completedSessions)
+                    .filter(key => state.completedSessions[key]?.completed)
+                    .map(key => { const [workoutKey, week] = key.split('|'); return { workoutKey, week, timestamp: state.completedSessions[key].timestamp }; })
+                    .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+                if (completedList.length === 0) {
+                    container.innerHTML = `<div class="card p-5 text-center"><p class="text-secondary">Aucune séance terminée pour le moment. Allez, au travail ! 💪</p></div>`;
+                    return;
+                }
+
+                container.innerHTML = completedList.map(({ workoutKey, week, timestamp }) => {
+                    const date = new Date(timestamp);
+                    const formattedDate = `${date.toLocaleDateString('fr-FR')} à ${date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+                    const workout = workoutProgram[workoutKey];
+                    const colorClass = groupTagClasses[workout.group] || '';
+                    return `
+                    <div class="card p-4 flex justify-between items-center">
+                        <div>
+                            <div class="chip ${colorClass} mb-1.5">${workout.group}</div>
+                            <p class="font-semibold">${workoutKey}</p>
+                            <p class="text-xs text-secondary mt-1">Semaine ${week} - ${formattedDate}</p>
+                        </div>
+                        <div class="flex gap-2">
+                           <button class="btn btn-secondary p-3 preview-btn" data-workout="${workoutKey}" data-week="${week}" aria-label="Aperçu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                           <button class="btn btn-warning p-3 undo-btn" data-workout="${workoutKey}" data-week="${week}" aria-label="Annuler"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M3 2v6h6"/><path d="M21 12A9 9 0 0 0 6 5.3L3 8"/></svg></button>
+                        </div>
+                    </div>`;
+                }).join('');
+                attachUniversalEventListeners(container);
+            }
+            
+            function renderMenuView() {
+                let userHTML;
+                if (state.user.isGuest) {
+                    userHTML = `<button id="logout-btn" class="btn btn-secondary w-full text-xs gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>Quitter le mode invité</button>`;
+                } else {
+                    userHTML = `<button id="logout-btn" class="btn btn-danger w-full text-xs gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Déconnexion</button>`;
+                }
+
+                menuDropdown.innerHTML = `
+                    <h3 class="font-title text-sm font-bold mb-2 px-1">Cycle</h3>
+                    <div class="space-y-1.5">
+                         <div class="grid grid-cols-2 gap-1.5">
+                            <button id="prev-week-btn" class="btn btn-secondary text-xs justify-center text-center px-1.5 gap-1 leading-tight"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="m15 18-6-6 6-6"/></svg><span>Sem.<br>Préc.</span></button>
+                            <button id="next-week-btn" class="btn btn-primary text-xs justify-center text-center px-1.5 gap-1 leading-tight"><span>Sem.<br>Suiv.</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="m9 18 6-6-6-6"/></svg></button>
+                        </div>
+                        <button id="reset-cycle-btn" class="btn btn-danger w-full text-xs gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M3 2v6h6"/><path d="M21 12A9 9 0 0 0 6 5.3L3 8"/></svg>Réinitialiser Cycle</button>
+                    </div>
+                    <h3 class="font-title text-sm font-bold mt-3 mb-2 px-1">Paramètres</h3>
+                    <div class="p-2 bg-slate-100 rounded-lg flex justify-between items-center">
+                        <span class="text-sm font-semibold text-secondary">Coach Vocal</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggle-audio-menu" ${state.audioEnabled ? 'checked' : ''}>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <h3 class="font-title text-sm font-bold mt-3 mb-2 px-1">Utilisateur</h3>
+                    ${userHTML}
+                `;
+                 
+                document.getElementById('prev-week-btn').onclick = () => { if (state.currentCycleWeek > 1) { state.currentCycleWeek--; saveState(); showView(document.querySelector('.nav-btn.active').dataset.view); } };
+                document.getElementById('next-week-btn').onclick = () => { if (state.currentCycleWeek < 8) { state.currentCycleWeek++; saveState(); showView(document.querySelector('.nav-btn.active').dataset.view); } else { showCustomModal('Félicitations !', "Cycle terminé ! Réinitialisez pour recommencer."); } };
+                document.getElementById('reset-cycle-btn').onclick = () => { showCustomModal('Réinitialiser le Cycle', "Toutes les données de progression seront effacées. Cette action est irréversible.", 'confirm', { onConfirm: () => { state.currentCycleWeek = 1; state.completedSessions = {}; saveState(); showView('home'); showCustomModal('Cycle Réinitialisé', "Bonne séance !"); }, confirmText: 'Réinitialiser' }); };
+                document.getElementById('logout-btn').onclick = handleLogout;
+                document.getElementById('toggle-audio-menu').onchange = (e) => {
+                    state.audioEnabled = e.target.checked;
+                    showToast(`Coach vocal ${state.audioEnabled ? 'activé' : 'désactivé'}.`);
+                    if (!state.audioEnabled) {
+                        window.speechSynthesis.cancel();
+                    }
+                };
+            }
+            
+            function openModal(modalId) {
+                const modal = document.getElementById(modalId);
+                if (!modal) return;
+                document.body.classList.add('modal-open');
+                modal.classList.add('open');
+            }
+
+            function closeModal(modalId) {
+                const modal = document.getElementById(modalId);
+                if(modal) modal.classList.remove('open');
+                document.body.classList.remove('modal-open');
+            }
+
+            function showCustomModal(title, message, type = 'alert', config = {}) {
+                const { onConfirm = () => {}, onCancel = () => {}, confirmText = 'Confirmer', cancelText = 'Annuler' } = config;
+                const modal = document.getElementById('custom-modal');
+                if (!modal) return;
+                
+                modal.querySelector('#modal-title').textContent = title;
+                modal.querySelector('#modal-message').textContent = message;
+                const actionsContainer = modal.querySelector('#modal-actions');
+                actionsContainer.innerHTML = '';
+
+                if (type === 'alert') {
+                    const okBtn = document.createElement('button');
+                    okBtn.className = 'btn btn-primary'; okBtn.textContent = 'OK';
+                    okBtn.onclick = () => { closeModal('custom-modal'); onConfirm(); };
+                    actionsContainer.appendChild(okBtn);
+                } else if (type === 'confirm') {
+                    const cancelBtn = document.createElement('button');
+                    cancelBtn.className = 'btn btn-secondary'; cancelBtn.textContent = cancelText;
+                    cancelBtn.onclick = () => { closeModal('custom-modal'); onCancel(); };
+
+                    const confirmBtn = document.createElement('button');
+                    confirmBtn.className = 'btn btn-danger'; confirmBtn.textContent = confirmText;
+                    confirmBtn.onclick = () => { closeModal('custom-modal'); onConfirm(); };
+
+                    actionsContainer.appendChild(cancelBtn);
+                    actionsContainer.appendChild(confirmBtn);
+                }
+                openModal('custom-modal');
+            }
+            
+            function showPreviewModal(workoutKey, week) {
+                const workout = workoutProgram[workoutKey];
+                const modal = document.getElementById('preview-modal');
+                if (!modal || !workout) return;
+
+                const title = modal.querySelector('#preview-title');
+                const content = modal.querySelector('#preview-content');
+                
+                const colorClass = groupTagClasses[workout.group] || '';
+
+                title.innerHTML = `
+                    <div class="flex flex-col gap-2">
+                        <span>Aperçu (Semaine ${week})</span>
+                        <div>
+                            <div class="chip ${colorClass} mb-1.5">${workout.group}</div>
+                            <h3 class="h3-style text-slate-800">${workoutKey}</h3>
+                        </div>
+                    </div>`;
+
+                const renderStepsList = (steps) => {
+                    return steps.map(s => {
+                        const videoLink = s.videoUrl && s.videoUrl !== '#' ? `<a href="${convertToAppUrl(s.videoUrl)}" target="_blank" class="p-2 rounded-lg text-secondary hover:bg-slate-200 hover:text-black transition-colors" aria-label="Voir la vidéo de démonstration"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>` : '';
+                        const executionHTML = s.execution ? `
+                            <details class="execution-details w-full">
+                                <summary>Voir l'exécution</summary>
+                                <ol class="execution-steps !text-left !text-sm">
+                                    ${s.execution.map(step => `<li>${step}</li>`).join('')}
+                                </ol>
+                            </details>` : '';
+                        
+                        return `<li class="bg-white p-2.5 rounded-lg flex flex-col">
+                            <div class="flex justify-between items-center w-full">
+                                <span class="text-sm flex-1">${s.text.en}<br><i class="text-xs text-secondary">${s.text.fr}</i></span>
+                                <div class="flex items-center gap-1">
+                                    <span class="chip bg-blue-500 text-white text-xs">${s.duration}</span>
+                                    ${videoLink}
+                                </div>
+                            </div>
+                            ${executionHTML}
+                        </li>`;
+                    }).join('');
+                };
+
+                let contentHTML = '';
+                if (workout.warmup && workout.warmup.steps.length > 0) {
+                    contentHTML += `
+                        <div class="bg-slate-100 p-3 rounded-lg">
+                            <h4 class="font-bold text-accent mb-2">🔥 ${workout.warmup.title}</h4>
+                            <ul class="space-y-2">${renderStepsList(workout.warmup.steps)}</ul>
+                        </div>`;
+                }
+                if (workout.exercises && workout.exercises.length > 0) {
+                     contentHTML += `
+                        <div class="bg-slate-100 p-3 rounded-lg">
+                            <h4 class="font-bold text-accent mb-2">💪 Exercices Principaux</h4>
+                            <ul class="space-y-2">
+                                ${workout.exercises.map((ex, idx) => {
+                                    let objectiveHTML = '';
+                                    let seriesHTML = '';
+                                    if (workout.type === 'hiit') {
+                                        const workRest = workout.workRest[week - 1];
+                                        objectiveHTML = `Travail: ${workRest.work}s | Repos: ${workRest.rest}s`;
+                                        seriesHTML = `${getSeriesForWeek(workoutKey, idx, week)} tours`;
+                                    } else {
+                                        const series = getSeriesForWeek(workoutKey, idx, week);
+                                        const reps = getRepsForWeek(workoutKey, idx, week);
+                                        objectiveHTML = `Objectif: ${reps} ${ex.rest ? `| Repos: ${ex.rest}s` : ''}`;
+                                        seriesHTML = `${series} ${typeof series === 'number' ? 'séries' : ''}`;
+                                    }
+
+                                    const videoLink = ex.videoUrl && ex.videoUrl !== '#' ? `<a href="${convertToAppUrl(ex.videoUrl)}" target="_blank" class="p-2 rounded-lg text-secondary hover:bg-slate-200 hover:text-black transition-colors" aria-label="Voir la vidéo de démonstration"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>` : '';
+                                    
+                                    const executionHTML = ex.execution ? `
+                                        <details class="execution-details">
+                                            <summary>Voir l'exécution</summary>
+                                            <ol class="execution-steps !text-left">
+                                                ${ex.execution.map(step => `<li>${step}</li>`).join('')}
+                                            </ol>
+                                        </details>` : '';
+
+                                    return `<li class="bg-white p-2.5 rounded-lg">
+                                        <div class="flex justify-between items-start mb-1">
+                                            <div class="flex-1">
+                                                <span class="font-semibold text-sm">${ex.name.en}</span>
+                                                <p class="text-xs italic text-secondary">${ex.name.fr}</p>
+                                            </div>
+                                            <span class="chip bg-emerald-500 text-white ml-2 text-xs">${seriesHTML}</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-xs text-secondary">${objectiveHTML}</span>
+                                            ${videoLink}
+                                        </div>
+                                        ${executionHTML}
+                                    </li>`;
+                                }).join('')}
+                            </ul>
+                        </div>`;
+                }
+                if (workout.cooldown && workout.cooldown.steps.length > 0) {
+                     contentHTML += `
+                        <div class="bg-slate-100 p-3 rounded-lg">
+                            <h4 class="font-bold text-accent mb-2">🧘 ${workout.cooldown.title}</h4>
+                            <ul class="space-y-2">${renderStepsList(workout.cooldown.steps)}</ul>
+                        </div>`;
+                }
+                content.innerHTML = contentHTML;
+                openModal('preview-modal');
+            }
+
+            function showToast(message) {
+                toastMessage.textContent = message;
+                toastElement.classList.add('show');
+                setTimeout(() => toastElement.classList.remove('show'), 4000); 
+            }
+
+            function getGreeting() { return (new Date().getHours() < 18) ? "Bonjour" : "Bonsoir"; }
+
+            function displayQuote() {
+                const quoteElement = document.getElementById('scrolling-quote');
+                if (quoteElement) {
+                    quoteElement.style.opacity = 0;
+                    setTimeout(() => {
+                        quoteElement.textContent = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
+                        quoteElement.style.opacity = 1;
+                    }, 500);
+                }
+            }
+
+            const convertToAppUrl = (url) => { if (!url || url === "#") return "#"; const shortsMatch = url.match(/shorts\/([a-zA-Z0-9_-]+)/); if (shortsMatch) return `https://www.youtube.com/watch?v=${shortsMatch[1]}`; const youtuBeMatch = url.match(/youtu.be\/([a-zA-Z0-9_-]+)/); if (youtuBeMatch) return `https://www.youtube.com/watch?v=${youtuBeMatch[1]}`; return url; };
+            const getSessionKey = (workoutKey, week) => `${workoutKey}|${week || state.currentCycleWeek}`;
+            const isSessionCompleted = (workoutKey, week) => state.completedSessions[getSessionKey(workoutKey, week)]?.completed;
+            const parseDurationToSeconds = (durationStr) => { if (!durationStr || typeof durationStr !== 'string') return null; const minutesMatch = durationStr.match(/(\d+)\s*min/); const secondsMatch = durationStr.match(/(\d+)\s*s/); if (minutesMatch) return parseInt(minutesMatch[1]) * 60; if (secondsMatch) return parseInt(secondsMatch[1]); return null; };
+            const getSeriesForWeek = (workoutKey, exerciseIndex, week) => { const d = workoutProgram[workoutKey]?.series || workoutProgram[workoutKey]?.exercises[exerciseIndex]?.series; return Array.isArray(d) ? (d[week - 1] || d[d.length - 1]) : d; };
+            const getRepsForWeek = (workoutKey, exerciseIndex, week) => { const d = workoutProgram[workoutKey]?.exercises[exerciseIndex]?.reps; return Array.isArray(d) ? (d[week - 1] || d[d.length - 1]) : d; };
+            const getCurrentInstruction = (wk, ei) => { const i = workoutProgram[wk]?.instructions || workoutProgram[wk]?.exercises[ei]?.instructions; return Array.isArray(i) ? (i[state.currentCycleWeek - 1] || i[i.length-1]) : i; };
+
+            function updateStats() {
+                const completedCount = Object.keys(state.completedSessions).filter(k => state.completedSessions[k].completed).length;
+                const totalPossibleSessions = Object.keys(workoutProgram).length * 8;
+                const globalSuccessRate = totalPossibleSessions > 0 ? Math.round((completedCount / totalPossibleSessions) * 100) : 0;
+                
+                const workoutKeys = Object.keys(workoutProgram);
+                const completedInWeek = workoutKeys.filter(key => isSessionCompleted(key, state.currentCycleWeek)).length;
+                const weeklySuccessRate = (completedInWeek / workoutKeys.length) * 100;
+
+                const weeklyContainer = document.getElementById('weekly-stats-container');
+                if (weeklyContainer) weeklyContainer.innerHTML = `<div><p class="stats-text text-lg font-bold text-accent">${completedInWeek}/${workoutKeys.length}</p><p class="text-[10px] text-secondary">Séances</p></div><div><p class="stats-text text-lg font-bold text-emerald-500">${Math.round(weeklySuccessRate)}%</p><p class="text-[10px] text-secondary">Progrès</p></div>`;
+                
+                const globalContainer = document.getElementById('global-stats-container');
+                if (globalContainer) globalContainer.innerHTML = `<div><p class="stats-text text-lg font-bold text-accent">${completedCount}/${Object.keys(workoutProgram).length * 8}</p><p class="text-[10px] text-secondary">Séances</p></div><div><p class="stats-text text-lg font-bold text-emerald-500">${globalSuccessRate}%</p><p class="text-[10px] text-secondary">Progrès</p></div>`;
+            }
+
+            function calculateWorkoutStreak() {
+                const uniqueDates = [...new Set(Object.values(state.completedSessions).filter(s => s.completed && s.timestamp).map(s => new Date(s.timestamp).setHours(0,0,0,0)).sort((a,b) => b - a))];
+                if (uniqueDates.length === 0) return 0;
+                
+                let streak = 0;
+                const oneDay = 86400000;
+                const today = new Date().setHours(0,0,0,0);
+                
+                if(today - uniqueDates[0] <= oneDay) {
+                    streak = 1;
+                    for (let i = 0; i < uniqueDates.length - 1; i++) {
+                        if (uniqueDates[i] - uniqueDates[i+1] === oneDay) {
+                            streak++;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+                return streak;
+            }
+
+            function attachUniversalEventListeners(container) {
+                container.addEventListener('click', (e) => {
+                    const previewBtn = e.target.closest('.preview-btn');
+                    if (previewBtn) {
+                        e.stopPropagation();
+                        showPreviewModal(previewBtn.dataset.workout, parseInt(previewBtn.dataset.week || state.currentCycleWeek));
+                        return;
+                    }
+                    const startBtn = e.target.closest('.start-btn');
+                    if (startBtn) {
+                        e.stopPropagation();
+                        const { workout, week } = startBtn.dataset;
+                        showCustomModal('Démarrer la séance ?', `Prêt à commencer "${workout}" pour la semaine ${week || state.currentCycleWeek} ?`, 'confirm', { onConfirm: () => { if (week && parseInt(week) !== state.currentCycleWeek) { state.currentCycleWeek = parseInt(week); saveState(); } startWorkout(workout); }, confirmText: 'Commencer' });
+                        return;
+                    }
+                    const undoBtn = e.target.closest('.undo-btn');
+                    if (undoBtn) {
+                        e.stopPropagation();
+                        const { workout, week } = undoBtn.dataset;
+                        showCustomModal('Annuler Complétion', `Annuler la complétion de "${workout}" pour la semaine ${week} ?`, 'confirm', { onConfirm: () => { delete state.completedSessions[getSessionKey(workout, week)]; saveState(); showView(document.querySelector('.nav-btn.active').dataset.view); }, confirmText: 'Oui, annuler'});
+                    }
+                });
+            }
+            
+            const markSessionCompleted = (workoutKey) => {
+                state.completedSessions[getSessionKey(workoutKey)] = { completed: true, timestamp: new Date().toISOString() };
+                saveState();
+                const message = `Félicitations, séance '${workoutKey}' terminée !`;
+                speak(message);
+                closeWorkoutView(() => showToast(`🎉 ${message}`));
+            };
+            
+            function startWorkout(workoutKey) {
+                workoutView.classList.add('active');
+                workoutView.scrollTo(0, 0);
+                Object.assign(state.workout, {
+                    inProgress: true,
+                    currentKey: workoutKey,
+                    currentPhase: 'warmup',
+                    currentStepIndex: 0,
+                    currentExerciseIndex: 0,
+                    currentSeriesIndex: 0,
+                    currentHiitRound: 0,
+                    isHiitWorkPeriod: false,
+                });
+                
+                const workout = workoutProgram[state.workout.currentKey];
+                if (!workout) {
+                    closeWorkoutView(() => showCustomModal("Erreur", "Programme non trouvé."));
+                    return;
+                }
+
+                if (workout.type === 'hiit' || (workout.warmup && workout.warmup.steps.length > 0)) {
+                    renderPhaseStartScreen('warmup');
+                } else {
+                    state.workout.currentPhase = 'exercises';
+                    renderPhaseStartScreen('exercises');
+                }
+            }
+            
+             function closeWorkoutView(onClosedCallback) {
+                if (state.workout.timerInterval) clearInterval(state.workout.timerInterval);
+                state.workout.inProgress = false;
+                window.speechSynthesis.cancel();
+                
+                workoutView.classList.remove('active');
+                
+                const handleTransitionEnd = () => {
+                    if (onClosedCallback) onClosedCallback();
+                    const currentViewId = document.querySelector('.nav-btn.active')?.dataset.view || 'home';
+                    showView(currentViewId);
+                    workoutView.removeEventListener('transitionend', handleTransitionEnd);
+                };
+                workoutView.addEventListener('transitionend', handleTransitionEnd);
+            }
+            
+            function speak(text, priority = 'normal') {
+                if (!state.audioEnabled) return;
+                
+                if (priority === 'high') {
+                    window.speechSynthesis.cancel();
+                }
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'fr-FR';
+                utterance.rate = 1.1;
+                window.speechSynthesis.speak(utterance);
+            }
+
+            function playBip(type = 'start') {
+                if (!state.audioEnabled) return;
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+
+                    const frequency = type === 'start' ? 880 : (type === 'countdown' ? 660 : 440);
+                    const duration = type === 'start' ? 0.1 : 0.5;
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+
+                    gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+                    gainNode.gain.linearRampToValueAtTime(0.2, audioContext.currentTime + 0.01);
+
+                    oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                    oscillator.type = 'sine';
+                    oscillator.start(audioContext.currentTime);
+                    
+                    gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + duration);
+                    oscillator.stop(audioContext.currentTime + duration);
+                } catch(e) {
+                    console.warn("Could not play bip sound", e);
+                }
+            }
+
+            const calculateProgress = () => {
+                const workout = workoutProgram[state.workout.currentKey];
+                if (!workout) return 0;
+                const totalWarmup = workout.warmup?.steps.length || 0;
+                let totalExoSeries = 0;
+                if(workout.type === 'hiit') totalExoSeries = (getSeriesForWeek(state.workout.currentKey, 0, state.currentCycleWeek) || 0) * workout.exercises.length;
+                else if (workout.exercises) workout.exercises.forEach((_, idx) => {
+                    const series = getSeriesForWeek(state.workout.currentKey, idx, state.currentCycleWeek);
+                    totalExoSeries += (typeof series === 'number') ? series : 1; // Count descriptive reps as 1 "series"
+                });
+                const totalCooldown = workout.cooldown?.steps.length || 0;
+                const totalUnits = totalWarmup + totalExoSeries + totalCooldown;
+                if (totalUnits === 0) return 100;
+                let completedUnits = 0;
+                if (state.workout.currentPhase === 'warmup') completedUnits = state.workout.currentStepIndex;
+                else if (state.workout.currentPhase === 'exercises') {
+                    completedUnits = totalWarmup;
+                    if(workout.type === 'hiit') completedUnits += (state.workout.currentHiitRound * workout.exercises.length) + state.workout.currentExerciseIndex;
+                    else if (workout.exercises) {
+                        for (let i = 0; i < state.workout.currentExerciseIndex; i++) {
+                            const series = getSeriesForWeek(state.workout.currentKey, i, state.currentCycleWeek);
+                            completedUnits += (typeof series === 'number') ? series : 1;
+                        }
+                        completedUnits += state.workout.currentSeriesIndex;
+                    }
+                } else if (state.workout.currentPhase === 'cooldown') completedUnits = totalWarmup + totalExoSeries + state.workout.currentStepIndex;
+                else if (state.workout.currentPhase === 'complete') return 100;
+                return Math.min(100, Math.round((completedUnits / totalUnits) * 100));
+            };
+
+            function renderWorkoutHeader() {
+                const progressPercent = calculateProgress();
+                const workout = workoutProgram[state.workout.currentKey];
+                const colorClass = groupTagClasses[workout.group] || '';
+
+                const header = document.createElement('div');
+                header.className = 'pt-12 pb-4 px-4 text-center relative flex items-center justify-center';
+                
+                header.innerHTML = `
+                     <div class="absolute left-4">
+                        <button id="quit-workout-btn" class="btn btn-danger p-2 rounded-full" aria-label="Quitter la séance">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </button>
+                    </div>
+                     <div class="flex flex-col items-center">
+                        <div class="chip ${colorClass} text-xs mb-1">${workout.group}</div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-100 truncate">${state.workout.currentKey}</h2>
+                    </div>
+                    <div class="w-full bg-slate-700/50 rounded-full h-1 absolute bottom-0 left-0">
+                        <div id="workout-progress-bar" class="bg-orange-400 h-1 rounded-full transition-all duration-500 ease-linear" style="width: ${progressPercent}%"></div>
+                    </div>`;
+                workoutView.innerHTML = '';
+                workoutView.appendChild(header);
+
+                document.getElementById('quit-workout-btn').onclick = () => {
+                    state.workout.isPaused = true;
+                    showCustomModal('Quitter la séance ?','Votre progression pour cette séance sera perdue.','confirm', { onConfirm: () => closeWorkoutView(), onCancel: () => { state.workout.isPaused = false; }, confirmText: 'Quitter', cancelText: 'Reprendre'});
+                };
+            }
+
+            function startTimer(duration, onTick, onComplete, playCountdownSpeech = false) {
+                if (state.workout.timerInterval) clearInterval(state.workout.timerInterval);
+                state.workout.remainingTime = duration; 
+                state.workout.isPaused = false;
+                onTick(duration);
+
+                state.workout.timerInterval = setInterval(() => {
+                    if (state.workout.isPaused) return;
+                    state.workout.remainingTime--;
+                    onTick(state.workout.remainingTime);
+                    if(playCountdownSpeech && state.workout.remainingTime <= 3 && state.workout.remainingTime > 0) {
+                        playBip('countdown');
+                        speak(state.workout.remainingTime.toString());
+                    }
+                    if (state.workout.remainingTime <= 0) {
+                        clearInterval(state.workout.timerInterval);
+                        state.workout.timerInterval = null;
+                        playBip('end');
+                        if (playCountdownSpeech) {
+                            speak("Terminé !");
+                            setTimeout(onComplete, 500); // Short delay after "Terminé"
+                        } else {
+                            onComplete();
+                        }
+                    }
+                }, 1000);
+            }
+            
+            function renderTimerControls(config, videoLinkHTML = '') {
+                const controlsContainer = document.createElement('div');
+                controlsContainer.className = 'flex items-center justify-center gap-4 mt-6 w-full max-w-md relative';
+                
+                const pauseBtn = document.createElement('button');
+                pauseBtn.id = 'pause-resume-btn';
+                pauseBtn.className = 'btn btn-primary p-4 rounded-full text-white';
+                pauseBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
+                pauseBtn.onclick = () => {
+                    state.workout.isPaused = !state.workout.isPaused;
+                    if (state.workout.isPaused) {
+                        window.speechSynthesis.pause();
+                        pauseBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><polygon points="5 3 19 12 5 21 5 3"/></svg>`;
+                        pauseBtn.classList.remove('btn-primary');
+                        pauseBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                    } else {
+                        window.speechSynthesis.resume();
+                        pauseBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
+                        pauseBtn.classList.add('btn-primary');
+                        pauseBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                    }
+                };
+                
+                const skipBtn = document.createElement('button');
+                skipBtn.className = 'btn btn-secondary p-3 rounded-full';
+                skipBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>`;
+                skipBtn.onclick = () => { if(state.workout.timerInterval) clearInterval(state.workout.timerInterval); config.onComplete(); };
+                
+                controlsContainer.appendChild(pauseBtn);
+                controlsContainer.appendChild(skipBtn);
+                
+                if (videoLinkHTML) {
+                    const videoContainer = document.createElement('div');
+                    videoContainer.className = 'absolute right-0';
+                    videoContainer.innerHTML = videoLinkHTML;
+                    controlsContainer.appendChild(videoContainer);
+                }
+                
+                return controlsContainer;
+            }
+
+            function renderTimedStep(config) {
+                 const startActualTimer = () => {
+                    playBip('start');
+                    speak(config.title.fr, 'high');
+                    renderWorkoutHeader();
+                    const timerContainer = document.createElement('div');
+                    timerContainer.className = `flex-1 flex flex-col items-center justify-between text-center p-4 min-h-0 ${config.colorClass || ''}`;
+
+                    let timerHTML = '';
+                    if (config.type === 'simple') {
+                        timerHTML = `<div class="simple-timer-display" id="countdown"></div>`;
+                    } else {
+                        timerHTML = `<div class="circular-timer"><svg viewBox="0 0 100 100"><circle class="bg-circle" cx="50" cy="50" r="45"></circle><circle class="progress-circle" cx="50" cy="50" r="45"></circle></svg><span id="countdown" class="timer-display"></span></div>`;
+                    }
+
+                    const executionHTML = (config.execution && config.execution.length > 0) ? `
+                        <div class="execution-guide w-full max-w-md text-sm">
+                            <ol class="execution-steps">${config.execution.map(s => `<li>${s}</li>`).join('')}</ol>
+                        </div>` : '';
+                    
+                    const videoLinkHTML = config.videoUrl && config.videoUrl !== '#' 
+                        ? `<a href="${convertToAppUrl(config.videoUrl)}" target="_blank" class="btn-video" aria-label="Voir la vidéo de démonstration"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 mr-1"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg><span>Vidéo</span></a>` 
+                        : '';
+
+                    timerContainer.innerHTML = `
+                        <div>
+                            <div class="text-2xl font-bold text-slate-100">${config.title.en}</div>
+                            <p class="text-lg italic text-slate-400">${config.title.fr}</p>
+                        </div>
+                        ${timerHTML}
+                        <div class="w-full max-w-md">${executionHTML}</div>
+                    `;
+                    workoutView.appendChild(timerContainer);
+                    
+                    const countdownDisplay = timerContainer.querySelector('#countdown');
+                    
+                    let setProgress = () => {};
+                    if (config.type !== 'simple') {
+                        const progressCircle = timerContainer.querySelector('.progress-circle');
+                        const circumference = 2 * Math.PI * progressCircle.r.baseVal.value;
+                        progressCircle.style.strokeDasharray = `${circumference} ${circumference}`;
+                        setProgress = (p) => { progressCircle.style.strokeDashoffset = circumference - (p / 100) * circumference; };
+                    }
+
+                    startTimer( config.duration, (time) => {
+                        countdownDisplay.textContent = time;
+                        if(config.type !== 'simple') setProgress((time / config.duration) * 100);
+                    }, config.onComplete, true);
+                    
+                    timerContainer.appendChild(renderTimerControls({ onComplete: config.onComplete }, videoLinkHTML));
+                };
+                if (config.needsPreparation) {
+                    renderPreparationTimer({ title: `À suivre : ${config.title.en}`, onComplete: startActualTimer });
+                } else {
+                    startActualTimer();
+                }
+            }
+
+            function renderPreparationTimer(config) {
+                speak(`Préparez-vous. ${config.title}`, 'high');
+                renderWorkoutHeader();
+                const duration = 10;
+                const timerContainer = document.createElement('div');
+                timerContainer.className = 'flex-1 flex flex-col items-center justify-around text-center p-4 min-h-0';
+                timerContainer.innerHTML = `<div><div class="text-2xl font-bold text-white">Préparez-vous !</div><div class="text-lg text-slate-300">${config.title}</div></div><div class="circular-timer"><svg viewBox="0 0 100 100"><circle class="bg-circle" cx="50" cy="50" r="45"></circle><circle class="progress-circle" cx="50" cy="50" r="45"></circle></svg><span id="countdown" class="timer-display"></span></div>`;
+                workoutView.appendChild(timerContainer);
+                const countdownDisplay = timerContainer.querySelector('#countdown'), progressCircle = timerContainer.querySelector('.progress-circle');
+                const circumference = 2 * Math.PI * progressCircle.r.baseVal.value;
+                progressCircle.style.strokeDasharray = `${circumference} ${circumference}`;
+                const setProgress = (p) => { progressCircle.style.strokeDashoffset = circumference - (p / 100) * circumference; };
+                startTimer(duration, (time) => { countdownDisplay.textContent = time; setProgress((time / duration) * 100); }, config.onComplete);
+                timerContainer.appendChild(renderTimerControls({ onComplete: config.onComplete }));
+            }
+
+            function renderRepBasedStep(phase, step, stepIndex, totalSteps) {
+                speak(`${step.text.fr}. Objectif: ${step.duration}`, 'high');
+                renderWorkoutHeader();
+                const contentContainer = document.createElement('div');
+                contentContainer.className = 'flex-1 p-4 flex flex-col items-center justify-between text-center min-h-0 w-full';
+                let chipClass, titleText;
+                if (phase === 'warmup') { chipClass = 'bg-orange-900/50 text-orange-300'; titleText = `Échauffement ${stepIndex + 1}/${totalSteps}`; } 
+                else { chipClass = 'bg-violet-900/50 text-violet-300'; titleText = `Étirement ${stepIndex + 1}/${totalSteps}`; }
+                
+                const executionHTML = (step.execution && step.execution.length > 0) ? `
+                    <div class="execution-guide w-full max-w-md">
+                        <h4>Exécution</h4>
+                        <ol class="execution-steps">${step.execution.map(s => `<li>${s}</li>`).join('')}</ol>
+                    </div>` : '';
+                
+                const videoLinkHTML = step.videoUrl && step.videoUrl !== '#' 
+                    ? `<a href="${convertToAppUrl(step.videoUrl)}" target="_blank" class="btn-video" aria-label="Voir la vidéo de démonstration"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 mr-1"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg><span>Vidéo</span></a>` 
+                    : '';
+
+                contentContainer.innerHTML = `
+                     <div class="w-full">
+                        <span class="chip ${chipClass} text-base">${titleText}</span>
+                        <div class="my-3">
+                            <h3 class="text-3xl font-extrabold text-white">${step.text.en}</h3>
+                            <p class="text-xl italic text-slate-400 mt-1">${step.text.fr}</p>
+                        </div>
+                    </div>
+                    <div class="w-full overflow-y-auto flex flex-col items-center gap-3">
+                         <p class="text-lg text-slate-300">${step.duration}</p>
+                        ${executionHTML}
+                    </div>
+                    <div class="flex items-center justify-center gap-4 mt-6 relative w-full max-w-md">
+                        <button id="prev-step-btn" class="btn btn-secondary p-4 rounded-full"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="m15 18-6-6 6-6"/></svg></button>
+                        <button id="next-step-btn" class="btn btn-primary p-4 rounded-full"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="m9 18 6-6-6-6"/></svg></button>
+                        <div class="absolute right-0">${videoLinkHTML}</div>
+                    </div>`;
+                workoutView.appendChild(contentContainer);
+                contentContainer.querySelector('#next-step-btn').onclick = () => {
+                    state.workout.currentStepIndex++; 
+                    advanceWorkout();
+                };
+                const prevBtn = contentContainer.querySelector('#prev-step-btn');
+                prevBtn.onclick = goBackWorkout;
+                if(phase === 'warmup' && stepIndex === 0) prevBtn.disabled = true;
+            }
+            
+            function renderExerciseStep() {
+                renderWorkoutHeader();
+                const workout = workoutProgram[state.workout.currentKey];
+                const exercise = workout.exercises[state.workout.currentExerciseIndex];
+                if (!exercise) { advanceWorkout(); return; }
+
+                if (workout.type === 'active_rest' || workout.type === 'full_rest') {
+                    speak(exercise.name.fr, 'high');
+                    const contentDiv = document.createElement('div');
+                    contentDiv.className = 'flex-1 p-4 flex flex-col items-center justify-center text-center space-y-5';
+                    let titleClass = workout.type === 'active_rest' ? 'bg-orange-900/50 text-orange-300' : 'bg-violet-900/50 text-violet-300';
+                     const executionHTML = (exercise.execution && exercise.execution.length > 0) ? `
+                        <div class="execution-guide w-full max-w-md">
+                            <h4>Instructions</h4>
+                            <ol class="execution-steps">${exercise.execution.map(step => `<li>${step}</li>`).join('')}</ol>
+                        </div>` : '';
+                    contentDiv.innerHTML = `
+                        <span class="chip ${titleClass} text-base">${workout.type === 'active_rest' ? 'Activité Principale' : 'Action du Jour'}</span>
+                        <div><h3 class="text-3xl font-extrabold text-white">${exercise.name.en}</h3><p class="text-xl italic text-slate-400 mt-1">${exercise.name.fr}</p></div>
+                        ${executionHTML}
+                        <button id="complete-rest-btn" class="btn bg-green-600 hover:bg-green-500 text-white text-lg">Valider & Terminer ✓</button>`;
+                    workoutView.appendChild(contentDiv);
+                    document.getElementById('complete-rest-btn').onclick = () => { state.workout.currentSeriesIndex++; advanceWorkout(); };
+                    return;
+                }
+
+                const totalSeries = getSeriesForWeek(state.workout.currentKey, state.workout.currentExerciseIndex, state.currentCycleWeek);
+                const repsTarget = getRepsForWeek(state.workout.currentKey, state.workout.currentExerciseIndex, state.currentCycleWeek);
+                
+                speak(`Série ${state.workout.currentSeriesIndex + 1} de ${exercise.name.fr}. Objectif: ${repsTarget}`, 'high');
+
+                const instruction = getCurrentInstruction(state.workout.currentKey, state.workout.currentExerciseIndex);
+                const videoLink = exercise.videoUrl && exercise.videoUrl !== '#' ? `<a href="${convertToAppUrl(exercise.videoUrl)}" target="_blank" class="btn-video" aria-label="Voir la vidéo de démonstration"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 mr-1"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg><span>Vidéo</span></a>` : '';
+                
+                const executionHTML = (exercise.execution && exercise.execution.length > 0) ? `
+                    <div class="execution-guide w-full max-w-md">
+                        <h4>Exécution de l'exercice</h4>
+                        <ol class="execution-steps">${exercise.execution.map(step => `<li>${step}</li>`).join('')}</ol>
+                    </div>` : '';
+
+                const instructionHTML = instruction ? `<div class="instruction-box w-full max-w-md"><h4 class="instruction-title">💡 Conseil du Coach</h4><p>${instruction}</p></div>` : '';
+
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'flex-1 p-4 flex flex-col items-center justify-between text-center min-h-0 w-full';
+                contentDiv.innerHTML = `
+                    <div class="w-full">
+                        <span class="chip bg-emerald-900/50 text-emerald-300 text-base">Exercice ${state.workout.currentExerciseIndex + 1}/${workout.exercises.length}</span>
+                        <div class="my-3"><h3 class="text-3xl font-extrabold text-white">${exercise.name.en}</h3><p class="text-xl italic text-slate-400 mt-1">${exercise.name.fr}</p></div>
+                    </div>
+                    
+                    <div class="w-full overflow-y-auto flex flex-col items-center gap-3">
+                         <p class="text-2xl font-bold text-orange-400">Série ${state.workout.currentSeriesIndex + 1} / ${totalSeries} <span class="text-white font-normal">| Objectif: ${repsTarget}</span></p>
+                        ${executionHTML}
+                        ${instructionHTML}
+                    </div>
+
+                    <div class="w-full mt-4">
+                        <div class="flex items-center justify-center gap-4 relative">
+                            <button id="prev-step-btn" class="btn btn-secondary p-4 rounded-full"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="m15 18-6-6 6-6"/></svg></button>
+                            <button id="complete-series-btn" class="btn bg-green-600 hover:bg-green-500 text-white p-5 rounded-full"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="M20 6 9 17l-5-5"/></svg></button>
+                            <div class="absolute right-0">${videoLink}</div>
+                        </div>
+                    </div>`;
+                workoutView.appendChild(contentDiv);
+                contentDiv.querySelector('#complete-series-btn').onclick = () => {
+                    if (exercise.rest && state.workout.currentSeriesIndex < totalSeries - 1) {
+                        state.workout.currentSeriesIndex++;
+                        renderTimedStep({ title: {en: "Rest", fr: "Repos"}, duration: exercise.rest, onComplete: advanceWorkout, colorClass: 'hiit-rest', needsPreparation: false, type: 'circular' });
+                    } else {
+                        state.workout.currentSeriesIndex++;
+                        advanceWorkout();
+                    }
+                };
+                contentDiv.querySelector('#prev-step-btn').onclick = goBackWorkout;
+            }
+
+            function renderPhaseStartScreen(phase) {
+                renderWorkoutHeader();
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'flex-1 p-4 flex flex-col items-center justify-center text-center space-y-5';
+                let title, message, btnText, icon, prevButtonHTML = (phase !== 'warmup') ? `<button id="prev-step-btn" class="btn btn-secondary p-4 rounded-full"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="m15 18-6-6 6-6"/></svg></button>` : '';
+                
+                if(phase === 'warmup') { title = 'Prêt à commencer ?'; message = "La séance commence par l'échauffement."; btnText = "Commencer l'échauffement"; icon = '🔥'; }
+                else if (phase === 'exercises') { title = 'Échauffement terminé !'; message = 'Prêt pour les exercices principaux ?'; btnText = 'Commencer les exercices'; icon = '💪'; }
+                else if (phase === 'hiit') { const workout = workoutProgram[state.workout.currentKey]; const totalRounds = getSeriesForWeek(state.workout.currentKey, 0, state.currentCycleWeek); title = 'Échauffement terminé !'; message = `Prêt pour le HIIT ? Au programme : ${totalRounds} tours intensifs !`; btnText = 'Commencer le HIIT'; icon = '⚡'; }
+                else { title = 'Excellent travail !'; message = 'Passons maintenant au retour au calme.'; btnText = 'Commencer les étirements'; icon = '🧘'; }
+                
+                speak(`${title} ${message}`);
+                
+                contentDiv.innerHTML = `<div class="text-6xl mb-3">${icon}</div><h3 class="text-3xl font-extrabold text-white">${title}</h3><p class="text-lg text-slate-300">${message}</p><div class="flex flex-wrap justify-center gap-4 mt-6">${prevButtonHTML}<button id="start-phase-btn" class="btn btn-primary text-lg">${btnText}</button></div>`;
+                workoutView.appendChild(contentDiv);
+                contentDiv.querySelector('#start-phase-btn').onclick = advanceWorkout;
+                if (phase !== 'warmup') contentDiv.querySelector('#prev-step-btn').onclick = goBackWorkout;
+            }
+            
+            function goBackWorkout() {
+                if (!state.workout.inProgress) return;
+                if (state.workout.timerInterval) clearInterval(state.workout.timerInterval);
+                const workout = workoutProgram[state.workout.currentKey];
+                if (workout.type === 'hiit') { showCustomModal('Retour en arrière impossible', 'Le retour en arrière est désactivé pendant un entraînement HIIT.', 'alert'); return; }
+                
+                if (state.workout.currentPhase === 'cooldown') {
+                    if (state.workout.currentStepIndex > 0) { state.workout.currentStepIndex--; advanceWorkout(); } 
+                    else { state.workout.currentPhase = 'exercises'; state.workout.currentExerciseIndex = workout.exercises.length -1; state.workout.currentSeriesIndex = getSeriesForWeek(state.workout.currentKey, state.workout.currentExerciseIndex, state.currentCycleWeek); renderPhaseStartScreen('cooldown'); }
+                } else if (state.workout.currentPhase === 'exercises') {
+                    if (state.workout.currentSeriesIndex > 0) { state.workout.currentSeriesIndex--; renderExerciseStep(); } 
+                    else if (state.workout.currentExerciseIndex > 0) {
+                        state.workout.currentExerciseIndex--;
+                        state.workout.currentSeriesIndex = getSeriesForWeek(state.workout.currentKey, state.workout.currentExerciseIndex, state.currentCycleWeek) - 1;
+                        renderExerciseStep();
+                    } else { 
+                        state.workout.currentPhase = 'warmup'; 
+                        state.workout.currentStepIndex = (workout.warmup?.steps.length || 1) - 1;
+                        renderPhaseStartScreen('exercises'); 
+                    }
+                } else if (state.workout.currentPhase === 'warmup') {
+                    if (state.workout.currentStepIndex > 0) { state.workout.currentStepIndex--; advanceWorkout(); } 
+                    else { renderPhaseStartScreen('warmup'); }
+                }
+            }
+
+            function advanceWorkout() {
+                const workout = workoutProgram[state.workout.currentKey];
+
+                const processStep = (phase, steps) => {
+                    const step = steps[state.workout.currentStepIndex];
+                    if (!step) { 
+                        state.workout.currentPhase = (phase === 'warmup') ? 'exercises' : 'complete';
+                        state.workout.currentStepIndex = 0;
+                        advanceWorkout();
+                        return;
+                    }
+
+                    const durationSeconds = parseDurationToSeconds(step.duration);
+                    if (durationSeconds) {
+                        renderTimedStep({ 
+                            title: step.text, 
+                            duration: durationSeconds, 
+                            execution: step.execution,
+                            videoUrl: step.videoUrl,
+                            type: 'simple', 
+                            onComplete: () => { state.workout.currentStepIndex++; advanceWorkout(); }, 
+                            needsPreparation: true 
+                        });
+                    } else { 
+                        renderRepBasedStep(phase, step, state.workout.currentStepIndex, steps.length);
+                    }
+                };
+
+                if (state.workout.currentPhase === 'warmup') {
+                    const warmupSteps = workout.warmup?.steps || [];
+                    if (state.workout.currentStepIndex >= warmupSteps.length) { 
+                        state.workout.currentPhase = 'exercises'; 
+                        state.workout.currentStepIndex = 0;
+                        renderPhaseStartScreen(workout.type === 'hiit' ? 'hiit' : 'exercises');
+                    } else {
+                        processStep('warmup', warmupSteps);
+                    }
+                } else if (state.workout.currentPhase === 'exercises') {
+                    if (!workout.exercises || state.workout.currentExerciseIndex >= workout.exercises.length) { 
+                        state.workout.currentPhase = 'cooldown'; state.workout.currentStepIndex = 0;
+                        if (workout.cooldown && workout.cooldown.steps.length > 0) renderPhaseStartScreen('cooldown');
+                        else { state.workout.currentPhase = 'complete'; advanceWorkout(); }
+                    } else {
+                         const totalSeries = getSeriesForWeek(state.workout.currentKey, state.workout.currentExerciseIndex, state.currentCycleWeek);
+                        if (typeof totalSeries === 'number' && state.workout.currentSeriesIndex >= totalSeries) {
+                            state.workout.currentExerciseIndex++; 
+                            state.workout.currentSeriesIndex = 0; 
+                            advanceWorkout(); 
+                        } else if (typeof totalSeries !== 'number' && state.workout.currentSeriesIndex >= 1) { // For string-based reps like "10 Rounds"
+                            state.workout.currentExerciseIndex++; 
+                            state.workout.currentSeriesIndex = 0; 
+                            advanceWorkout(); 
+                        }
+                        else {
+                            renderExerciseStep();
+                        }
+                    }
+                } else if (state.workout.currentPhase === 'cooldown') {
+                     const cooldownSteps = workout.cooldown?.steps || [];
+                    if (state.workout.currentStepIndex >= cooldownSteps.length) {
+                        state.workout.currentPhase = 'complete';
+                        advanceWorkout();
+                    } else {
+                         processStep('cooldown', cooldownSteps);
+                    }
+                } else if (state.workout.currentPhase === 'complete') {
+                    markSessionCompleted(state.workout.currentKey);
+                } else if (state.workout.currentPhase === 'hiit') {
+                    Object.assign(state.workout, { currentHiitRound: 0, currentExerciseIndex: 0, isHiitWorkPeriod: true });
+                    if (!workout.exercises || workout.exercises.length === 0) { 
+                        state.workout.currentPhase = 'cooldown'; state.workout.currentStepIndex = 0; 
+                        renderPhaseStartScreen('cooldown'); 
+                    } else {
+                        renderPreparationTimer({ title: `À suivre: ${workout.exercises[0].name.en}`, onComplete: runNextHiitSegment });
+                    }
+                }
+            }
+            
+            function renderHiitView(config) {
+                renderWorkoutHeader();
+                const isWork = config.phase === 'TRAVAIL';
+                const colorClass = isWork ? 'hiit-work' : 'hiit-rest';
+                const workout = workoutProgram[state.workout.currentKey];
+                const videoBtnHTML = config.exercise.videoUrl && config.exercise.videoUrl !== '#' ? `<a href="${convertToAppUrl(config.exercise.videoUrl)}" target="_blank" class="btn-video absolute top-4 right-4" aria-label="Voir la vidéo de démonstration"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 mr-1"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg><span>Vidéo</span></a>` : '';
+                const contentDiv = document.createElement('div');
+                contentDiv.className = `flex-1 flex flex-col items-center justify-around text-center p-4 min-h-0 ${colorClass}`;
+                contentDiv.innerHTML = `
+                    <div>
+                        <div class="text-3xl font-bold ${isWork ? 'text-emerald-400' : 'text-blue-400'}">${config.phase}</div>
+                        <div class="text-base text-slate-300">Tour ${config.round}/${config.totalRounds}<span class="mx-2 text-slate-500">|</span>Exo ${state.workout.currentExerciseIndex + 1}/${workout.exercises.length}</div>
+                    </div>
+                    <div class="circular-timer"><svg viewBox="0 0 100 100"><circle class="bg-circle" cx="50" cy="50" r="45"></circle><circle class="progress-circle" cx="50" cy="50" r="45"></circle></svg><span id="countdown" class="timer-display"></span></div>
+                    <div class="h-20 relative w-full">
+                        <div class="text-2xl font-bold text-white">${config.exercise.name.en}</div>
+                        <p class="text-lg italic text-slate-400">${config.exercise.name.fr}</p>
+                        <p class="text-base text-slate-400 mt-1">${config.nextExerciseName ? `À suivre: ${config.nextExerciseName.en}` : 'Dernier exercice !'}</p>
+                        ${videoBtnHTML}
+                    </div>`;
+                workoutView.appendChild(contentDiv);
+                const controls = renderTimerControls({ onComplete: config.onComplete });
+                contentDiv.appendChild(controls);
+                if (contentDiv.querySelector('.btn-video')) {
+                    contentDiv.querySelector('.btn-video').addEventListener('click', () => { 
+                        if (!state.workout.isPaused) {
+                             controls.querySelector('#pause-resume-btn')?.click(); 
+                        }
+                    });
+                }
+                const countdownDisplay = contentDiv.querySelector('#countdown'), progressCircle = contentDiv.querySelector('.progress-circle');
+                const circumference = 2 * Math.PI * progressCircle.r.baseVal.value;
+                progressCircle.style.strokeDasharray = `${circumference} ${circumference}`;
+                const setProgress = (p) => { progressCircle.style.strokeDashoffset = circumference - (p / 100) * circumference; };
+                startTimer(config.time, (time) => { countdownDisplay.textContent = time; setProgress((time / config.time) * 100); }, config.onComplete, true);
+            }
+
+            function runNextHiitSegment() {
+                const workout = workoutProgram[state.workout.currentKey];
+                const totalRounds = getSeriesForWeek(state.workout.currentKey, 0, state.currentCycleWeek);
+                const workRest = workout.workRest[state.currentCycleWeek - 1];
+                
+                if (state.workout.currentHiitRound >= totalRounds) {
+                    state.workout.currentPhase = 'cooldown'; 
+                    state.workout.currentStepIndex = 0;
+                    if (workout.cooldown && workout.cooldown.steps.length > 0) renderPhaseStartScreen('cooldown');
+                    else advanceWorkout();
+                    return;
+                }
+
+                const exercise = workout.exercises[state.workout.currentExerciseIndex];
+                const nextExerciseIndex = (state.workout.currentExerciseIndex + 1) % workout.exercises.length;
+                const nextExercise = workout.exercises[nextExerciseIndex];
+                
+                if (state.workout.isHiitWorkPeriod) {
+                    playBip('start');
+                    speak(`Travail: ${exercise.name.fr}`, 'high');
+                    renderHiitView({ phase: 'TRAVAIL', time: workRest.work, exercise, nextExerciseName: {en: "Rest", fr: "Repos"}, round: state.workout.currentHiitRound + 1, totalRounds: totalRounds, onComplete: () => { state.workout.isHiitWorkPeriod = false; runNextHiitSegment(); } });
+                } else {
+                    speak('Repos', 'high');
+                    renderHiitView({ phase: 'REPOS', time: workRest.rest, exercise: {name: {en: "Rest", fr: "Repos"}}, nextExerciseName: nextExercise.name, round: state.workout.currentHiitRound + 1, totalRounds: totalRounds, onComplete: () => { 
+                        state.workout.isHiitWorkPeriod = true; 
+                        state.workout.currentExerciseIndex++; 
+                        if (state.workout.currentExerciseIndex >= workout.exercises.length) { 
+                            state.workout.currentExerciseIndex = 0; 
+                            state.workout.currentHiitRound++; 
+                        } 
+                        const upcomingExercise = workout.exercises[state.workout.currentExerciseIndex];
+                        renderPreparationTimer({ title: `À suivre: ${upcomingExercise.name.en}`, onComplete: runNextHiitSegment });
+                     } 
+                    });
+                }
+            }
+            
+            async function handleAiCoachSubmit(event) {
+                event.preventDefault();
+                const input = document.getElementById('ai-coach-input');
+                const chatHistory = document.getElementById('ai-coach-chat-history');
+                const userQuery = input.value.trim();
+                if (!userQuery) return;
+
+                // Add user message to chat
+                const userBubble = document.createElement('div');
+                userBubble.className = 'chat-bubble user';
+                userBubble.textContent = userQuery;
+                chatHistory.appendChild(userBubble);
+                input.value = '';
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+
+                // Add loading indicator
+                const loadingBubble = document.createElement('div');
+                loadingBubble.className = 'chat-bubble ai loading-dots';
+                loadingBubble.innerHTML = '<span>.</span><span>.</span><span>.</span>';
+                chatHistory.appendChild(loadingBubble);
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+
+                const apiKey = "AIzaSyBEGw08MrVimnB9AmCRtIGGI_qawgiWFVo";
+                
+                if (!apiKey) {
+                    loadingBubble.textContent = "La clé API pour le Coach IA n'est pas configurée.";
+                    return;
+                }
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                const systemPrompt = "Tu es un coach sportif expert en fitness, musculation et nutrition. Fournis des conseils clairs, concis et sécuritaires. Tes réponses doivent être en français.";
+                
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: userQuery }] }],
+                            systemInstruction: { parts: [{ text: systemPrompt }] },
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API error: ${response.statusText}`);
+                    }
+
+                    const result = await response.json();
+                    const aiResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    
+                    loadingBubble.remove();
+                    
+                    if (aiResponse) {
+                        const aiBubble = document.createElement('div');
+                        aiBubble.className = 'chat-bubble ai';
+                        aiBubble.textContent = aiResponse;
+                        chatHistory.appendChild(aiBubble);
+                    } else {
+                         throw new Error('No content in response');
+                    }
+
+                } catch (error) {
+                    console.error("AI Coach Error:", error);
+                    loadingBubble.textContent = "Désolé, une erreur est survenue. Veuillez réessayer.";
+                } finally {
+                     chatHistory.scrollTop = chatHistory.scrollHeight;
+                }
+            }
+
+            window.addEventListener('load', () => {
+                workoutView.style.display = 'none';
+                setTimeout(() => {
+                    progressBar.style.width = '100%';
+                    setTimeout(() => {
+                        splashScreen.classList.add('opacity-0');
+                        init();
+                        splashScreen.addEventListener('transitionend', () => splashScreen.remove(), { once: true });
+                        workoutView.style.display = 'flex';
+                    }, 1000);
+                }, 500);
+            });
+        });
+    </script>
+</body>
+</html>
+

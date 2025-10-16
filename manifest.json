@@ -1,0 +1,27 @@
+{
+  "name": "Mon Programme PRO",
+  "short_name": "Fitness PRO",
+  "description": "Votre programme de fitness personnel, disponible partout.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#1D2D44",
+  "theme_color": "#1D2D44",
+  "icons": [
+    {
+      "src": "https://placehold.co/192x192/1D2D44/FF6B00?text=PRO",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://placehold.co/512x512/1D2D44/FF6B00?text=PRO",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "https://placehold.co/512x512/1D2D44/FF6B00?text=PRO",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
